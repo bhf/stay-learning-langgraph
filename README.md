@@ -20,16 +20,7 @@ is a tree of YAML and Markdown that git can diff, a person can edit, and the vie
 `web/` can render without this pipeline present. Nothing about a finished course depends
 on LangGraph.
 
-## Why a third version
-
-Two reasons, both of which the earlier versions name as gaps in themselves.
-
-**One graph instead of three processes.** The Mastra port split the pipeline across
-`course new`, `course plan` and `course write` because a Mastra run does not outlive the
-process that started it, so an approval given to the first command was gone by the time
-the third ran. LangGraph's checkpointer removes that premise. A thread is a course,
-`thread_id` is the slug, and the run id disappears. That also makes `course build` —
-the whole pipeline end to end, unattended — possible for the first time.
+## Statistical Validation
 
 **Python is the native language of the deterministic layer.** The original validator was
 already 1666 lines of Python; the Mastra port re-wrote it in TypeScript and gained
