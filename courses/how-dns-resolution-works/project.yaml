@@ -1,0 +1,208 @@
+schema_version: 1
+project:
+  title: 'Handover Pack: DNS for brackenfield-tools.co.uk'
+  brief: |-
+    You have taken over DNS for brackenfield-tools.co.uk, a tools retailer with one web platform, one hosted mail provider, and a support inbox that has started filling up.
+
+    Two things are happening at once. The site is moving to a platform that handed you a hostname where you expected an address. And five tickets have arrived, all of them some version of "the site is down".
+
+    The colleague who takes the domain over after you gets one document: your handover pack. It has to say who answers a lookup for this domain, what records the domain needs and why, what your own terminal runs showed, when the migration will be live everywhere, and where each ticket actually broke.
+
+    The tickets are fiction. The dig output in your pack is not. Run your commands against live public domains and paste back what they returned.
+  deliverables:
+    - 'Part 1, resolution map: a numbered chain of the participants contacted for a fresh lookup of shop.brackenfield-tools.co.uk,
+      saying for each step who is asked and what the reply contains'
+    - 'Part 2, triage of tickets A and B: each assigned to a resolution failure or a connection failure,
+      with the observation that decides it quoted'
+    - 'Part 3, record plan: one row per configuration job, naming the record type, the kind of value it
+      holds, and the software that queries that type'
+    - 'Part 4, dig log: three of your own runs against live public domains, each command and answer section
+      pasted and read column by column, plus your reply to the colleague''s claim about which name owns
+      an address'
+    - 'Part 5, change window forecast and ticket triage: the latest moment the old address can still be
+      served, why two offices disagree at the same clock time, each of tickets C, D and E localised to
+      a point in the resolution chain, and the next step you recommend over your teammate''s restart'
+    - One assembled handover document containing all five parts
+  constraints:
+    - Every command in the dig log runs against a live public domain and is pasted as it appeared, command
+      line included. brackenfield-tools.co.uk and its subdomains are fiction and return nothing.
+    - nslookup is acceptable anywhere dig is, if dig is not on your machine. Either way, every logged
+      command names a record type explicitly; a default lookup with no type does not count as a run.
+    - The change window is reasoned from the TTL and the fetch times given in the milestone, not measured
+      with a tool.
+    - Hand in one document. Tables and numbered lists are welcome, no diagramming tool is needed, and
+      no screenshots are required.
+    - Change nothing on any real system. The pack recommends steps; it does not carry them out.
+    - Each milestone is sized for one session, so write it after the module it follows rather than assembling
+      the pack in one sitting.
+  estimated_minutes: 80
+milestones:
+  - id: pm1
+    after: m01
+    title: Who answers, and which half of the request broke
+    task: |-
+      Two tickets are open on the shop at shop.brackenfield-tools.co.uk.
+
+      Ticket A: the browser errors after about a second saying the site cannot be found, and no content ever appears. On the same laptop, typing the platform's IP address into the browser loads the page.
+
+      Ticket B: the browser sits on "connecting" for forty seconds, then times out. A lookup for the name on that laptop came back with an address in 12 ms.
+
+      Start the pack with two parts. Draw the chain a fresh lookup for this name walks on a laptop with empty caches, step by numbered step, saying for each step who is asked and what comes back. Then triage both tickets, and quote the observation in each one that decides your answer.
+    produces: 'Parts 1 and 2 of the pack: the resolution map for shop.brackenfield-tools.co.uk and the
+      triage of tickets A and B'
+    marked_by:
+      - rc1
+      - rc2
+    estimated_minutes: 20
+  - id: pm2
+    after: m02
+    title: The record plan and your own dig log
+    task: |-
+      Six jobs are waiting on this domain. The platform has given you the hostname edge-9.tessellate-cdn.net for the shop. Mail for the domain is going to a hosted provider. A certificate issuer has sent a string to publish. A second name, img.brackenfield-tools.co.uk, points at a host that has both an IPv4 and an IPv6 address. And the registrar page lists the two nameservers carrying the zone.
+
+      Add two parts to the pack. First the record plan: one row per job, naming the record type, the kind of value it holds, and which software goes looking for that type. Then the dig log: three runs of your own against live public domains — one returning several addresses for a single name, one resolving through an alias, and one asking for a type that holds no address at all. Paste each command and answer section, and say for each which name owns the value that came back.
+
+      A colleague has read your alias output and written "so shop.brackenfield-tools.co.uk's address is 198.51.100.9". Answer them in the pack, and say why the addresses behind a name can differ between two lookups a minute apart.
+    produces: 'Parts 3 and 4 of the pack: the six-row record plan and the dig log with the reply to the
+      colleague'
+    marked_by:
+      - rc3
+      - rc4
+      - rc5
+    estimated_minutes: 25
+  - id: pm3
+    after: m03
+    title: The change window and where each lookup stopped
+    task: |-
+      The shop's record was changed at 11:00 on Tuesday, with a TTL of 43200. The Leeds resolver last fetched the old value at 10:20 that morning. The Manchester resolver fetched at 11:25. At 15:00 Manchester sees the new site, Leeds sees the old one, and three more tickets are open.
+
+      Ticket C: dig for portal.brackenfield-tools.co.uk returns NXDOMAIN, although the record was added in the control panel yesterday and the host serves the page fine on its IP address.
+      Ticket D: dig +trace reaches a referral to ns1.brackenfield-tools.co.uk, and the query to that nameserver never gets a reply.
+      Ticket E: a Leeds user reaches an address that refuses the connection. The old host was decommissioned this morning.
+
+      Finish the pack. Forecast the change window and explain the Manchester and Leeds disagreement to a manager who has no technical background. Localise each of the three tickets to a point in the chain, naming the dig output that decides it. Then recommend the next step for your teammate who wants to restart the web platform, and assemble all five parts into one document.
+    produces: 'Part 5 and the assembled pack: the change window forecast, the localisation of tickets
+      C, D and E, the recommendation, and the whole handover document'
+    marked_by:
+      - rc6
+      - rc7
+    estimated_minutes: 35
+rubric:
+  - id: rc1
+    criterion: The resolution map walks a lookup for shop.brackenfield-tools.co.uk from the learner's
+      own machine to the address, naming the participant that answers at each step and what its reply
+      carries.
+    assesses_skill: Trace a single domain lookup step by step from the stub resolver through root, TLD
+      and authoritative servers, naming which participant answers at each step
+    module: m01
+    levels:
+      not_yet: The map has fewer than four steps, or one server is shown returning the address on its
+        own, or the root server reply is described as containing an address rather than pointing onwards.
+      developing: Five participants are named in contact order, but at least one reply before the final
+        one is written as an address instead of a referral, or the participant running on the learner's
+        own machine is not identified as the stub resolver.
+      proficient: Names stub resolver, recursive resolver, root server, TLD server and authoritative nameserver
+        in contact order, marks the stub resolver as the one on the learner's machine, writes the root
+        and TLD replies as referrals to the next level down the delegation, and takes the address from
+        the authoritative nameserver for the zone.
+  - id: rc2
+    criterion: The triage of tickets A and B sorts a failed name lookup from a failed connection and quotes
+      the observation in each ticket that settles it.
+    assesses_skill: Distinguish a DNS resolution failure from a connection failure when describing a slow
+      or failing request
+    module: m01
+    levels:
+      not_yet: Both tickets land in the same category, or the deciding clue is given as how long the request
+        took or as the wording of the browser error.
+      developing: Ticket A is assigned to resolution and ticket B to connection, but only one of the two
+        quotes the observation that decides it, or the pack nowhere states that name resolution finishes
+        before a connection is attempted.
+      proficient: Ticket A is assigned to resolution failure quoting that the address works directly while
+        the name returns nothing, ticket B to connection failure quoting that an address came back in
+        12 ms, and a sentence states that name resolution completes before the first connection packet
+        can be addressed, which is what makes those two clues decisive.
+  - id: rc3
+    criterion: The record plan pairs each of the six configuration jobs on brackenfield-tools.co.uk with
+      a record type, the kind of value that record holds, and the software that queries that type.
+    assesses_skill: Identify what each of the A, AAAA, CNAME, MX, NS and TXT record types is used for,
+      given a service-configuration scenario
+    module: m02
+    levels:
+      not_yet: Fewer than four of the six jobs are paired with a record type, or the platform hostname
+        or the mail job is given an A record holding an address.
+      developing: All six jobs are paired with a record type, but at least one row leaves out the kind
+        of value the record holds, gives MX without its priority number, or names no software that queries
+        the type.
+      proficient: 'Each of the six jobs carries a record type and the kind of value it holds — another
+        domain name for the platform hostname, a mail exchanger hostname with a priority number, the issuer''s
+        string, an IPv4 address, an IPv6 address, a nameserver for the zone — and each row names who queries
+        that type: browsers and clients, sending mail servers, resolvers, or the verifying issuer.'
+  - id: rc4
+    criterion: The dig log contains three of the learner's own runs against live domains, each requesting
+      a named record type and each answer section read column by column.
+    assesses_skill: Run dig or nslookup to request a specified record type for a domain and read the answer
+      it returns
+    module: m02
+    levels:
+      not_yet: Fewer than three runs are logged, or a logged command carries no record type and returns
+        a default lookup, or a pasted answer section is for a different domain than the command names.
+      developing: Three runs are logged with commands naming both a domain and a record type and with
+        answer sections pasted, but at least one answer section is left unread — no owner name, TTL, type
+        and value picked out — or holds records of a type other than the one requested.
+      proficient: Three runs against live domains, each command naming the domain and the requested record
+        type, each pasted answer section containing records of that type, and each answer line broken
+        into owner name, TTL, type and value with the owning name stated. The three runs between them
+        cover a name with several addresses, a name resolving through an alias, and a type that holds
+        no address.
+  - id: rc5
+    criterion: The pack accounts for a single name returning several addresses and for a name whose answer
+      is another name, using the record set and alias behaviour rather than a fixed mapping.
+    assesses_skill: Explain why one domain name can return several different addresses, or point at another
+      name instead of an address
+    module: m02
+    levels:
+      not_yet: Treats a name as holding one permanent address, or agrees that the queried name owns the
+        address that follows a CNAME line in the answer section.
+      developing: Accounts for one of the two cases — several A records in a record set, or the CNAME
+        as an alias — and leaves the other unexplained, or names round-robin DNS without saying that the
+        order returned varies between lookups.
+      proficient: Explains the multi-address case as one record set holding several A records whose order
+        varies between lookups, naming round-robin DNS, and answers the colleague by stating that shop.brackenfield-tools.co.uk
+        owns no A record of its own, that 198.51.100.9 belongs to the target name, and that the resolver
+        had to ask a second question to reach it.
+  - id: rc6
+    criterion: The forecast fixes the latest moment the old address can still be served and explains the
+      Manchester and Leeds disagreement from the caching layers holding the old value.
+    assesses_skill: Predict when a DNS change will become visible everywhere, given the TTLs and the caching
+      layers holding the old value
+    module: m03
+    levels:
+      not_yet: Says the change is live everywhere immediately or within minutes of the 11:00 edit, or
+        adds the TTL to the edit time rather than to a fetch time.
+      developing: Adds 43200 seconds to the Leeds resolver's 10:20 fetch to reach the last possible sighting
+        of the old value, but writes the caches as one shared countdown, or names fewer than the three
+        cache layers holding copies.
+      proficient: Gives the last possible old answer as 22:20 Tuesday, 43200 seconds after the Leeds resolver's
+        10:20 fetch, and reasons from fetch time rather than edit time. Names the browser cache, the operating
+        system cache behind the stub resolver, and the recursive resolver cache as independent holders
+        whose cache expiry runs from their own fetch, and uses propagation delay to tell the manager why
+        Manchester and Leeds differ at 15:00.
+  - id: rc7
+    criterion: Each of tickets C, D and E is localised to a named link in the resolution chain on dig
+      evidence, and the recommended next step is set against the teammate's restart.
+    assesses_skill: Localise a failed or slow lookup to a specific point in the resolution chain using
+      dig output, rather than assuming the target server is down
+    module: m03
+    levels:
+      not_yet: One or more tickets is attributed to the web server being down or the site being offline,
+        with no link in the chain named, or all three are collapsed into a single cause.
+      developing: Each ticket is tied to a distinct link in the chain, but at least one names no dig evidence
+        — no NXDOMAIN, no missing authoritative answer flag (aa), no TTL below the published value, no
+        dig +trace referral left unanswered — or no ticket carries a statement that the web server is
+        healthy while the lookup fails, or the recommendation names no rejected alternative.
+      proficient: Ticket C is localised to a zone that does not contain the name, evidenced by NXDOMAIN;
+        ticket D to a broken delegation where the dig +trace referral target never replies; ticket E to
+        a stale answer held by a cache, evidenced by an answer with no aa flag and a TTL below the published
+        value that falls on repeat. At least one ticket states that the host serves fine on its IP while
+        the lookup fails. The recommendation gives one concrete step, names the web platform restart as
+        the alternative rejected, and says what the step rules in or out given that only Leeds is affected.

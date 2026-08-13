@@ -1,0 +1,160 @@
+schema_version: 1
+terms:
+  - term: A record
+    definition: A record type that holds an IPv4 address for the owner name.
+    aliases: []
+    first_used: m02-l01
+  - term: AAAA record
+    definition: A record type that holds an IPv6 address for the owner name.
+    aliases: []
+    first_used: m02-l01
+  - term: answer section
+    definition: The part of dig or nslookup output holding the resource records returned for a query,
+      as opposed to the header, flags, or question.
+    aliases: []
+    first_used: m02-l01
+  - term: authoritative answer flag (aa)
+    definition: The flag that shows in a dig response's flags line only when the answering server holds
+      the zone for the name itself, not a cached copy of it.
+    aliases:
+      - aa flag
+    first_used: m03-l01
+  - term: authoritative nameserver
+    definition: The server that holds the actual records for a specific domain, including its address,
+      and answers only for the zones it holds.
+    aliases:
+      - authoritative server
+    first_used: m01-l01
+  - term: broken delegation
+    definition: A failure where a referral points to a nameserver that never replies, so the lookup stops
+      at that link with no answer.
+    aliases: []
+    first_used: m03-l01
+  - term: cache expiry
+    definition: The moment a cache layer's TTL countdown reaches zero, so it must fetch the record again
+      before it can keep serving it.
+    aliases: []
+    first_used: m03-l01
+  - term: cache layer
+    definition: One of the independent places — a browser, an operating system, or a recursive resolver
+      — that can hold its own copy of a DNS answer.
+    aliases: []
+    first_used: m03-l01
+  - term: CNAME record
+    definition: A record type that holds another domain name instead of an address, telling the resolver
+      to look up that name instead.
+    aliases: []
+    first_used: m02-l01
+  - term: delegation
+    definition: The arrangement in which one zone points to the server responsible for the next slice
+      of the namespace, which is what makes referrals possible.
+    aliases: []
+    first_used: m01-l01
+  - term: dig
+    definition: A command-line tool that queries a nameserver for a chosen record type and prints the
+      resulting records.
+    aliases: []
+    first_used: m02-l01
+  - term: dig +trace
+    definition: A dig command that performs the full walk from root server to authoritative nameserver
+      itself, printing every referral it follows.
+    aliases:
+      - trace query
+    first_used: m03-l01
+  - term: DNS cache
+    definition: A copy of a DNS answer kept by a cache layer so it can serve future queries without asking
+      again.
+    aliases: []
+    first_used: m03-l01
+  - term: MX record
+    definition: A record type that holds a mail exchanger hostname together with a priority number, read
+      by sending mail servers.
+    aliases: []
+    first_used: m02-l01
+  - term: name resolution
+    definition: The step that translates a name typed by a person into an address a network can route
+      to.
+    aliases:
+      - DNS resolution
+    first_used: m01-l01
+  - term: NS record
+    definition: A record type that names a nameserver for the zone, carrying the delegation a lookup follows.
+    aliases: []
+    first_used: m02-l01
+  - term: NXDOMAIN
+    definition: The response a lookup receives when the zone that should hold a name contains no record
+      for it at all.
+    aliases:
+      - non-existent domain response
+    first_used: m03-l01
+  - term: propagation delay
+    definition: The gap between editing a record and the moment every cache layer holding the old copy
+      has let it expire.
+    aliases: []
+    first_used: m03-l01
+  - term: record set
+    definition: All of the resource records a name owns for a given record type, returned together as
+      the answer to a query of that type.
+    aliases: []
+    first_used: m02-l01
+  - term: record type
+    definition: A label on a resource record that says what kind of value it carries, such as an address
+      or a name.
+    aliases: []
+    first_used: m02-l01
+  - term: recursive resolver
+    definition: The participant that asks questions on the client's behalf, chasing referrals from root
+      through TLD to authoritative server until an address comes back.
+    aliases: []
+    first_used: m01-l01
+  - term: referral
+    definition: A reply from a server that does not hold the requested record, naming the next server
+      to ask instead of returning an address.
+    aliases: []
+    first_used: m01-l01
+  - term: resource record
+    definition: 'The smallest unit of DNS data: an entry that binds an owner name to one value of a stated
+      record type.'
+    aliases: []
+    first_used: m02-l01
+  - term: root server
+    definition: One of the servers contacted first in a lookup, which knows only which server is responsible
+      for each top-level domain.
+    aliases: []
+    first_used: m01-l01
+  - term: round-robin DNS
+    definition: The practice of returning a name's multiple A records in a different order on different
+      lookups, so clients spread their connections across them.
+    aliases: []
+    first_used: m02-l01
+  - term: stale answer
+    definition: A cached answer still being served after the record it copies has changed at the authoritative
+      nameserver.
+    aliases: []
+    first_used: m03-l01
+  - term: stub resolver
+    definition: The small piece of software on the learner's own machine that starts a lookup by handing
+      the name to a configured recursive resolver.
+    aliases: []
+    first_used: m01-l01
+  - term: TLD server
+    definition: The server that knows, for its top-level domain, which nameservers are responsible for
+      each domain registered under it.
+    aliases:
+      - top-level domain server
+    first_used: m01-l01
+  - term: TTL
+    definition: The number of seconds a holder of a copied record may keep serving it before it must fetch
+      the record again.
+    aliases:
+      - time to live
+    first_used: m03-l01
+  - term: TXT record
+    definition: A record type that holds arbitrary text, read by whatever third party asked the domain's
+      owner to publish it.
+    aliases: []
+    first_used: m02-l01
+  - term: zone
+    definition: The slice of the domain namespace that a particular server actually holds records for.
+    aliases: []
+    first_used: m01-l01

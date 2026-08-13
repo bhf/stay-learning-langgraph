@@ -1,0 +1,84 @@
+schema_version: 1
+modules:
+  - id: m01
+    title: Who Answers a DNS Query
+    rationale: 'First because every later capability presupposes knowing which participant holds which
+      piece of the answer: record types are meaningless until you know who serves them, and a failure
+      cannot be localised on a chain the learner cannot draw. It also sits first because the two misconceptions
+      it corrects — that one central server knows every domain, and that DNS resolution is part of connecting
+      to the server — are load-bearing. Left standing, they would silently corrupt the caching model in
+      m03 (a single server has nowhere to cache) and the diagnostic reasoning in m03 (a name failure would
+      be read as a server outage).'
+    skills_unlocked:
+      - Trace a single domain lookup step by step from the stub resolver through root, TLD and authoritative
+        servers, naming which participant answers at each step
+      - Distinguish a DNS resolution failure from a connection failure when describing a slow or failing
+        request
+    depends_on: []
+    estimated_minutes: 30
+    cognitive_load: medium
+    load_justification: Two new mental models — resolution as a discrete step completed before any connection
+      is attempted, and answers as distributed across a delegation hierarchy where each level only knows
+      the next — plus the vocabulary naming the participants in that hierarchy. No tooling and no syntax,
+      which is what keeps this off a high rating.
+    lessons:
+      - id: m01-l01
+        title: 'From Typed Name to IP Address: Following One Query'
+        depends_on: []
+        estimated_minutes: 30
+  - id: m02
+    title: Reading DNS Records
+    rationale: 'Second because records are the data the hierarchy from m01 returns, and dig output is
+      unreadable until the learner knows who sent each section of it. It must also precede m03: a TTL
+      is a field attached to a record, and propagation cannot be reasoned about before the thing being
+      propagated has been seen. Placing the tool here rather than in the final slot means dig is already
+      familiar by the time it is used diagnostically, keeping m03''s capacity on the failure model rather
+      than on command syntax.'
+    skills_unlocked:
+      - Identify what each of the A, AAAA, CNAME, MX, NS and TXT record types is used for, given a service-configuration
+        scenario
+      - Run dig or nslookup to request a specified record type for a domain and read the answer it returns
+      - Explain why one domain name can return several different addresses, or point at another name instead
+        of an address
+    depends_on:
+      - m01
+    estimated_minutes: 30
+    cognitive_load: high
+    load_justification: A new tool and its command syntax (dig, nslookup, query types, structured answer
+      output) landing at the same time as a new mental model — a name maps to a set of records of different
+      types rather than to one fixed address — and a set of record-type names each carrying its own purpose.
+    lessons:
+      - id: m02-l01
+        title: Record Types and What dig Shows You
+        depends_on:
+          - m01-l01
+        estimated_minutes: 30
+  - id: m03
+    title: Caching, TTL and Where Lookups Break
+    rationale: 'Last because it is the only material that needs both earlier modules at once: propagation
+      delay is caching applied to the hierarchy of m01, and diagnosis means comparing the record you expected
+      from m02 against the one a cache actually returned. It is also the consolidation slot — the query
+      path and the dig commands are re-used here rather than re-taught, which is the course''s only chance
+      to revisit those models before it ends. Deliberately rated below m02 so that the high-load module
+      is not followed immediately by another.'
+    skills_unlocked:
+      - Predict when a DNS change will become visible everywhere, given the TTLs and the caching layers
+        holding the old value
+      - Localise a failed or slow lookup to a specific point in the resolution chain using dig output,
+        rather than assuming the target server is down
+    depends_on:
+      - m01
+      - m02
+    estimated_minutes: 30
+    cognitive_load: medium
+    load_justification: Two new mental models — independently expiring caches at the browser, OS and resolver
+      layers, and failure as something that can occur at any link in the chain including links whose target
+      host is perfectly healthy — plus the vocabulary for cache behaviour and the common failure responses.
+      Reuses the tooling from m02 rather than adding any.
+    lessons:
+      - id: m03-l01
+        title: Why Changes Take Time and Why Lookups Fail
+        depends_on:
+          - m01-l01
+          - m02-l01
+        estimated_minutes: 30

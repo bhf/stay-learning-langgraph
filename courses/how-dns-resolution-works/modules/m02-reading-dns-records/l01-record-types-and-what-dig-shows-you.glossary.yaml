@@ -1,0 +1,47 @@
+schema_version: 1
+lesson: m02-l01
+terms:
+  - term: A record
+    definition: A resource record that holds a name's IPv4 address.
+    aliases: []
+  - term: AAAA record
+    definition: A resource record that holds a name's IPv6 address.
+    aliases: []
+  - term: answer section
+    definition: The part of dig or nslookup output that holds the actual resource records returned for
+      a query, as distinct from the header, flags, and echoed question.
+    aliases:
+      - ANSWER SECTION
+  - term: CNAME record
+    definition: A resource record that holds another domain name rather than an address, telling the resolver
+      to look up that name instead.
+    aliases: []
+  - term: dig
+    definition: A command-line tool that queries DNS for a specified record type on a specified domain
+      and prints the result.
+    aliases: []
+  - term: MX record
+    definition: A resource record that holds a mail exchanger hostname together with a priority number,
+      naming where mail for a domain should be delivered.
+    aliases: []
+  - term: NS record
+    definition: A resource record that holds the name of a nameserver responsible for a zone.
+    aliases: []
+  - term: record set
+    definition: All of the resource records, across every type, held for one name.
+    aliases: []
+  - term: record type
+    definition: The label on a resource record that states what kind of fact it holds, such as an address
+      or a mail destination.
+    aliases: []
+  - term: resource record
+    definition: One stored fact about a name, such as the IPv4 address it holds or the mail server it
+      uses.
+    aliases: []
+  - term: round-robin DNS
+    definition: Returning several A records for one name in a different order on each lookup, so different
+      clients land on different servers.
+    aliases: []
+  - term: TXT record
+    definition: A resource record that holds an arbitrary block of text.
+    aliases: []

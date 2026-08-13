@@ -1,0 +1,121 @@
+schema_version: 1
+lesson: m03-l01
+items:
+  - id: m03-l01-q1
+    assesses: m03-l01-o1
+    bloom: understand
+    kind: multiple_choice
+    prompt: 'A colleague insists: "TTL means the record itself stops existing after that many seconds,
+      so all caches drop it at exactly the same moment." Which statement correctly describes what a TTL
+      controls?'
+    options:
+      - text: TTL sets how many seconds any one holder — browser cache, OS cache, or recursive resolver
+          — may keep and serve its own copy before fetching again; each holder's countdown starts at its
+          own fetch time, not at a shared moment.
+        correct: true
+      - text: The record is deleted from the authoritative zone once its TTL has run out, so the TTL is
+          really a lifespan for the record itself.
+        correct: false
+        why_wrong: This confuses the record's lifetime with a cache's permission to keep a copy. The record
+          stays in the authoritative zone indefinitely; TTL only limits how long a cache may serve its
+          copy before checking again.
+      - text: TTL is a single global timer that starts the moment the record is edited, so every cache
+          holding it expires at the same instant.
+        correct: false
+        why_wrong: This is the shared-timer model the lesson rules out. Each holder started its own countdown
+          at its own fetch time, which is why two resolvers that fetched at different times expire at
+          different times rather than together.
+      - text: TTL caps how many times a resolver is allowed to query the authoritative server for the
+          same name before being refused.
+        correct: false
+        why_wrong: TTL has nothing to do with query limits or rate limiting. It only governs how long
+          a fetched copy may be reused before the holder must ask again.
+  - id: m03-l01-q2
+    assesses: m03-l01-o2
+    bloom: apply
+    kind: short_answer
+    prompt: |-
+      A DNS record has a 12-hour TTL and is edited at 14:00 on Tuesday. Resolver P last fetched the old value at 13:30 Tuesday. Resolver Q last fetched the old value at 05:00 Tuesday.
+      (a) State the latest clock time at which any resolver could still be serving the old value, and say which resolver that is.
+      (b) Explain why a user asking at 18:00 Tuesday might get a different answer depending on which resolver serves them.
+      (c) What is the general name, introduced in this lesson, for the gap between when a record is edited and when every cache has caught up?
+    success_criteria: (a) 01:30 Wednesday, from resolver P (13:30 Tuesday + 12 hours). (b) States that
+      resolver Q's copy expired earlier, at 17:00 Tuesday (05:00 + 12 hours), so by 18:00 Tuesday it has
+      already re-fetched and holds the new value, while resolver P's copy does not expire until 01:30
+      Wednesday and is still serving the old value at 18:00 — each countdown runs independently from its
+      own fetch time. (c) Names 'propagation delay'. An answer of 'immediately' or 'as soon as it's saved'
+      for any part fails.
+  - id: m03-l01-q3
+    assesses: m03-l01-o3
+    bloom: analyze
+    kind: multiple_choice
+    prompt: |-
+      Two dig outputs for the same name, taken moments apart. The record's published TTL is 600 seconds.
+      Output M — flags: qr rd ra; ANSWER section TTL: 517
+      Output N — flags: qr aa rd ra; ANSWER section TTL: 600
+      Which statement correctly identifies which output is the cached answer, using both pieces of evidence?
+    options:
+      - text: 'Output M is the cached answer: it lacks the aa flag, showing the responder doesn''t hold
+          the zone itself, and its TTL (517) is below the published 600 and counting down from whenever
+          that resolver fetched it.'
+        correct: true
+      - text: Output N is the cached answer, because a TTL that exactly matches the published value shows
+          the cache only just refreshed its copy.
+        correct: false
+        why_wrong: A freshly refreshed cache could show the full TTL, but Output N also carries the aa
+          flag, which only appears when the responder holds the zone itself. That rules out a cache and
+          identifies N as the authoritative server.
+      - text: Output M is the cached answer, but only because of its lower TTL — the aa flag doesn't tell
+          you anything about where an answer came from.
+        correct: false
+        why_wrong: 'The TTL alone is weak evidence on its own: a cache could coincidentally show a TTL
+          close to the published value. The aa flag is the second, stronger signal, and dismissing it
+          as irrelevant misses why both features are needed together.'
+      - text: Neither output is cached; the TTL difference just reflects normal rounding between the two
+          queries.
+        correct: false
+        why_wrong: A gap of 83 seconds is far more than measurement rounding, and the missing aa flag
+          on Output M is a structural signal, not noise — it means that responder does not hold the zone.
+  - id: m03-l01-q4
+    assesses: m03-l01-o4
+    bloom: analyze
+    kind: short_answer
+    prompt: |-
+      Three failures, each described without naming the failure type. Write the specific lesson term for each, then answer the follow-up.
+      (a) A referral points to a nameserver that never responds; the trace stops there with nothing back.
+      (b) A record for shop.orbitfoods.com was deleted from the zone yesterday, but a resolver that fetched it the day before is still serving the old address, because its TTL hasn't run out yet.
+      (c) A dig query for a name returns immediately with a response saying the name doesn't exist in the zone at all.
+      Follow-up: for (b), is the resolver misbehaving by serving that old address? Explain.
+    success_criteria: '(a) broken delegation. (b) stale answer. (c) NXDOMAIN. Follow-up explains the resolver
+      is not misbehaving: it is legitimately serving what it cached, and its own countdown from its own
+      fetch simply hasn''t finished, so it has no reason yet to ask again. An answer calling the resolver
+      broken, or claiming the deletion ''hasn''t applied'', fails the follow-up.'
+  - id: m03-l01-q5
+    assesses: m03-l01-o4
+    bloom: understand
+    kind: short_answer
+    prompt: You run a plain dig query against one specific server, and separately run dig +trace against
+      the same name. In your own words, what does dig +trace show you that the single plain query doesn't,
+      and why is that useful when a lookup has failed somewhere in the chain?
+    success_criteria: Explains that dig +trace performs the full walk from the root servers through the
+      TLD servers to the authoritative nameserver, showing every referral along the way, rather than returning
+      just one server's single answer. States that this is useful for a failed lookup because it shows
+      which link produced the last referral before the failure, rather than only telling you that the
+      final answer failed. An answer that only says 'it traces the query' without describing the referral
+      chain or its diagnostic use is incomplete.
+  - id: m03-l01-q6
+    assesses: m03-l01-o5
+    bloom: evaluate
+    kind: short_answer
+    prompt: A monitoring alert says api.orbitfoods.com is unreachable, but only for staff on the company's
+      own corporate VPN; everyone else reaches it fine. A colleague suggests failing over to the backup
+      web server right away. Recommend the diagnostic step you'd take first, name the alternative you're
+      rejecting, and state what your step would rule in or out.
+    success_criteria: 'Recommends one concrete step, for example querying the authoritative nameservers
+      directly for api.orbitfoods.com and comparing that answer against what the VPN''s own resolver is
+      serving (or reading the TTL and value the VPN resolver currently holds). Explicitly names the rejected
+      alternative — failing over to the backup web server. States what the step settles: if the VPN resolver''s
+      answer differs from the authoritative one, it is serving a stale cached value, a DNS issue that
+      a failover would not fix; if the two match, DNS is exonerated and the fault lies elsewhere. The
+      mark is on reasoning tied to the VPN-only constraint, not on which exact step was named; an answer
+      missing the rejected alternative or the rule-in/rule-out statement fails.'

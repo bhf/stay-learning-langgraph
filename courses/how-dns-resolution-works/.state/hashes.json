@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "artefacts": {
+    "assessment.yaml": {
+      "content": "2e61ebc2ea634239",
+      "inputs": {
+        "outcomes.yaml": "15610a67f617a55e"
+      },
+      "written": "2026-08-13"
+    },
+    "audience.yaml": {
+      "content": "02f1c626d4d4f164",
+      "inputs": {},
+      "written": "2026-08-13"
+    },
+    "curriculum.yaml": {
+      "content": "e79aed7b24dda9be",
+      "inputs": {
+        "audience.yaml": "02f1c626d4d4f164"
+      },
+      "written": "2026-08-13"
+    },
+    "glossary.yaml": {
+      "content": "49597451586efff2",
+      "inputs": {
+        "modules/m01-who-answers-a-dns-query/l01-from-typed-name-to-ip-address-following-one-query.glossary.yaml": "a35bb09000727be9",
+        "modules/m02-reading-dns-records/l01-record-types-and-what-dig-shows-you.glossary.yaml": "1add07225e5f73e3",
+        "modules/m03-caching-ttl-and-where-lookups-break/l01-why-changes-take-time-and-why-lookups-fail.glossary.yaml": "2ef4fdf90305f1b7"
+      },
+      "written": "2026-08-13"
+    },
+    "modules/m01-who-answers-a-dns-query/l01-from-typed-name-to-ip-address-following-one-query.exercises.yaml": {
+      "content": "f441c6da2a985f69",
+      "inputs": {
+        "modules/m01-who-answers-a-dns-query/l01-from-typed-name-to-ip-address-following-one-query.plan.yaml": "4046c8ca0daf8079"
+      },
+      "written": "2026-08-13"
+    },
+    "modules/m01-who-answers-a-dns-query/l01-from-typed-name-to-ip-address-following-one-query.glossary.yaml": {
+      "content": "ac8eed0e7f5f2c90",
+      "inputs": {
+        "modules/m01-who-answers-a-dns-query/l01-from-typed-name-to-ip-address-following-one-query.plan.yaml": "4046c8ca0daf8079"
+      },
+      "written": "2026-08-13"
+    },
+    "modules/m01-who-answers-a-dns-query/l01-from-typed-name-to-ip-address-following-one-query.md": {
+      "content": "364a93f018691659",
+      "inputs": {
+        "modules/m01-who-answers-a-dns-query/l01-from-typed-name-to-ip-address-following-one-query.plan.yaml": "4046c8ca0daf8079"
+      },
+      "written": "2026-08-13"
+    },
+    "modules/m01-who-answers-a-dns-query/l01-from-typed-name-to-ip-address-following-one-query.plan.yaml": {
+      "content": "4046c8ca0daf8079",
+      "inputs": {
+        "curriculum.yaml": "e79aed7b24dda9be",
+        "outcomes.yaml": "15610a67f617a55e",
+        "assessment.yaml": "2e61ebc2ea634239"
+      },
+      "written": "2026-08-13"
+    },
+    "modules/m01-who-answers-a-dns-query/l01-from-typed-name-to-ip-address-following-one-query.quiz.yaml": {
+      "content": "a66ec95150fbc5b5",
+      "inputs": {
+        "modules/m01-who-answers-a-dns-query/l01-from-typed-name-to-ip-address-following-one-query.plan.yaml": "4046c8ca0daf8079"
+      },
+      "written": "2026-08-13"
+    },
+    "modules/m02-reading-dns-records/l01-record-types-and-what-dig-shows-you.exercises.yaml": {
+      "content": "36127c757f9f8075",
+      "inputs": {
+        "modules/m02-reading-dns-records/l01-record-types-and-what-dig-shows-you.plan.yaml": "27e8faf141a5c131"
+      },
+      "written": "2026-08-13"
+    },
+    "modules/m02-reading-dns-records/l01-record-types-and-what-dig-shows-you.glossary.yaml": {
+      "content": "16b100ee203508fc",
+      "inputs": {
+        "modules/m02-reading-dns-records/l01-record-types-and-what-dig-shows-you.plan.yaml": "27e8faf141a5c131"
+      },
+      "written": "2026-08-13"
+    },
+    "modules/m02-reading-dns-records/l01-record-types-and-what-dig-shows-you.md": {
+      "content": "ea7d908c6d99e4b7",
+      "inputs": {
+        "modules/m02-reading-dns-records/l01-record-types-and-what-dig-shows-you.plan.yaml": "27e8faf141a5c131"
+      },
+      "written": "2026-08-13"
+    },
+    "modules/m02-reading-dns-records/l01-record-types-and-what-dig-shows-you.plan.yaml": {
+      "content": "27e8faf141a5c131",
+      "inputs": {
+        "curriculum.yaml": "e79aed7b24dda9be",
+        "outcomes.yaml": "15610a67f617a55e",
+        "assessment.yaml": "2e61ebc2ea634239"
+      },
+      "written": "2026-08-13"
+    },
+    "modules/m02-reading-dns-records/l01-record-types-and-what-dig-shows-you.quiz.yaml": {
+      "content": "5cc826f4322feec5",
+      "inputs": {
+        "modules/m02-reading-dns-records/l01-record-types-and-what-dig-shows-you.plan.yaml": "27e8faf141a5c131"
+      },
+      "written": "2026-08-13"
+    },
+    "modules/m03-caching-ttl-and-where-lookups-break/l01-why-changes-take-time-and-why-lookups-fail.exercises.yaml": {
+      "content": "33e3923e09b6d6a5",
+      "inputs": {
+        "modules/m03-caching-ttl-and-where-lookups-break/l01-why-changes-take-time-and-why-lookups-fail.plan.yaml": "a584af1917955bf3"
+      },
+      "written": "2026-08-13"
+    },
+    "modules/m03-caching-ttl-and-where-lookups-break/l01-why-changes-take-time-and-why-lookups-fail.glossary.yaml": {
+      "content": "eaa65c6b689eca89",
+      "inputs": {
+        "modules/m03-caching-ttl-and-where-lookups-break/l01-why-changes-take-time-and-why-lookups-fail.plan.yaml": "a584af1917955bf3"
+      },
+      "written": "2026-08-13"
+    },
+    "modules/m03-caching-ttl-and-where-lookups-break/l01-why-changes-take-time-and-why-lookups-fail.md": {
+      "content": "59ee2539bdabae4a",
+      "inputs": {
+        "modules/m03-caching-ttl-and-where-lookups-break/l01-why-changes-take-time-and-why-lookups-fail.plan.yaml": "a584af1917955bf3"
+      },
+      "written": "2026-08-13"
+    },
+    "modules/m03-caching-ttl-and-where-lookups-break/l01-why-changes-take-time-and-why-lookups-fail.plan.yaml": {
+      "content": "a584af1917955bf3",
+      "inputs": {
+        "curriculum.yaml": "e79aed7b24dda9be",
+        "outcomes.yaml": "15610a67f617a55e",
+        "assessment.yaml": "2e61ebc2ea634239"
+      },
+      "written": "2026-08-13"
+    },
+    "modules/m03-caching-ttl-and-where-lookups-break/l01-why-changes-take-time-and-why-lookups-fail.quiz.yaml": {
+      "content": "870eada22a5890f0",
+      "inputs": {
+        "modules/m03-caching-ttl-and-where-lookups-break/l01-why-changes-take-time-and-why-lookups-fail.plan.yaml": "a584af1917955bf3"
+      },
+      "written": "2026-08-13"
+    },
+    "outcomes.yaml": {
+      "content": "15610a67f617a55e",
+      "inputs": {
+        "curriculum.yaml": "e79aed7b24dda9be"
+      },
+      "written": "2026-08-13"
+    },
+    "project.yaml": {
+      "content": "aab74ef9579eae02",
+      "inputs": {
+        "curriculum.yaml": "e79aed7b24dda9be",
+        "assessment.yaml": "2e61ebc2ea634239",
+        "modules/m01-who-answers-a-dns-query/l01-from-typed-name-to-ip-address-following-one-query.plan.yaml": "4046c8ca0daf8079",
+        "modules/m02-reading-dns-records/l01-record-types-and-what-dig-shows-you.plan.yaml": "27e8faf141a5c131",
+        "modules/m03-caching-ttl-and-where-lookups-break/l01-why-changes-take-time-and-why-lookups-fail.plan.yaml": "a584af1917955bf3"
+      },
+      "written": "2026-08-13"
+    }
+  }
+}

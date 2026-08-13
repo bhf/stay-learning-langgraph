@@ -1,0 +1,64 @@
+schema_version: 1
+lesson: m01-l01
+exercises:
+  - id: m01-l01-x1
+    exercises: m01-l01-o3
+    kind: analysis
+    estimated_minutes: 8
+    setup: A laptop with a completely empty stub resolver cache, recursive resolver cache, and OS cache.
+      It attempts to load http://status.pinehollow.dev for the first time.
+    task: Produce a numbered walkthrough of this lookup. For each step, state who is asked and what their
+      reply actually contains. Establish exactly which step is the first one to return an address, and
+      name every step before it as something other than an address.
+    hints:
+      - Start from the participant that runs on the laptop itself, and follow the contact order the lesson
+        named.
+      - Count how many separate round trips the recursive resolver makes before it is holding an address.
+        Each one is a distinct step.
+      - 'Check what a root server''s reply and a TLD server''s reply have in common: neither of them holds
+        the zone you actually asked about.'
+    solution: 1. The browser hands the name status.pinehollow.dev to the stub resolver on the laptop.
+      2. The stub resolver forwards the query to its configured recursive resolver and waits. 3. The recursive
+      resolver asks a root server, which does not hold the pinehollow.dev zone and returns a referral
+      naming the .dev TLD servers. 4. The recursive resolver asks a .dev TLD server, which also does not
+      hold the zone and returns a referral naming the authoritative nameservers for pinehollow.dev. 5.
+      The recursive resolver asks the authoritative nameserver for pinehollow.dev, which holds the zone
+      and returns the address for status.pinehollow.dev. 6. The recursive resolver passes that address
+      back to the stub resolver, and the browser can now attempt a connection.
+    success_criteria: 'At least four numbered steps, in contact order: stub resolver, recursive resolver,
+      root server, TLD server, authoritative nameserver. Every reply before the last is explicitly described
+      as a referral pointing to the next participant, not as an address. The root server''s reply names
+      only the .dev TLD, never pinehollow.dev''s own nameservers. The address appears for the first time
+      in the authoritative nameserver''s reply. A walkthrough in which any other participant returns the
+      address, or in which a step is skipped, does not meet this criterion.'
+  - id: m01-l01-x2
+    exercises: m01-l01-o4
+    kind: analysis
+    estimated_minutes: 7
+    setup: 'Two incident reports about the same payments app, filed on the same day. Report A: the app
+      shows "Unable to reach server, name not found" within half a second of opening; pinging the API''s
+      IP address directly from the same device succeeds immediately. Report B: the app''s spinner runs
+      for 45 seconds before failing with a timeout; a lookup tool run on the same device shows the API''s
+      name resolving to an address in 8 ms.'
+    task: Assign each report to a resolution failure or a connection failure. For each, quote the specific
+      detail in the report that decides the assignment. Then write one sentence explaining why the order
+      in which the two phases run makes that detail decisive rather than merely suggestive.
+    hints:
+      - Ask which of the two phases has to finish completely before the other one can even begin.
+      - Look for the one detail in each report that tells you whether an address was ever produced, and
+        set aside how long anything took.
+      - The word the app itself uses to describe the failure, and the number of seconds it waited, are
+        not the deciding clue in either report.
+    solution: 'Report A is a resolution failure. The decisive detail: pinging the IP address directly
+      succeeds, so the destination is reachable and the fault sits entirely in turning the name into an
+      address. Report B is a connection failure. The decisive detail: the lookup tool returned an address
+      in 8 ms, so resolution had already finished before the app tried to connect; the 45-second stall
+      happened after that. Because resolution must run to completion before any connection attempt starts,
+      a report showing an address in hand rules out a resolution fault, and a report showing the destination
+      reachable by IP rules out a fault in reaching that address.'
+    success_criteria: Report A assigned to resolution, quoting the direct-IP ping succeeding as the deciding
+      clue. Report B assigned to connection, quoting the 8 ms resolved address as the deciding clue. One
+      sentence stating that resolution completes before any connection is attempted, and connecting that
+      ordering to why the quoted clue -- not the duration or the app's own wording -- is what decides
+      each case. A response citing slowness or the error message as the deciding clue does not meet this
+      criterion.

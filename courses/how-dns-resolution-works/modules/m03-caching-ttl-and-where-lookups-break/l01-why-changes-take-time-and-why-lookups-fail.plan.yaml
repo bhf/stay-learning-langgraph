@@ -1,0 +1,218 @@
+schema_version: 1
+lesson:
+  id: m03-l01
+  title: Why Changes Take Time and Why Lookups Fail
+  outcomes:
+    - m03-l01-o1
+    - m03-l01-o2
+    - m03-l01-o3
+    - m03-l01-o4
+    - m03-l01-o5
+  estimated_minutes: 30
+  terminology_introduced:
+    - TTL
+    - DNS cache
+    - cache layer
+    - cache expiry
+    - propagation delay
+    - authoritative answer flag (aa)
+    - NXDOMAIN
+    - stale answer
+    - broken delegation
+    - dig +trace
+  references_previous:
+    - m01-l01
+    - m02-l01
+  continuity:
+    example_domain: 'The retailer orbitfoods.com carried over from m01 and m02, now mid-migration: its
+      www A record is edited at 09:00 on Monday to point at a new host while offices around the country
+      still reach the old one; alongside it a supplier domain, portal.acme-supplies.com, whose name fails
+      to resolve at all. dig output is read on paper for the orbitfoods and acme-supplies cases, with
+      live dig runs against real public domains (wikipedia.org, example.com) whenever the learner must
+      get output back on their own machine.'
+    assumed_familiar:
+      - The query walk from stub resolver to recursive resolver to root server to TLD server to authoritative
+        nameserver, from m01-l01
+      - That each level in the hierarchy only points to the next, via a referral, and that delegation
+        is what makes that possible
+      - That name resolution finishes before any connection to the web server is attempted
+      - The division of labour between a recursive resolver and an authoritative nameserver
+      - 'Reading a dig answer section: name, TTL column, record type, value'
+      - A, AAAA, CNAME and NS records and record sets from m02-l01
+      - Running dig from a terminal against a domain of their choosing
+sections:
+  - type: introduction
+    intent: 'Frame the lesson as the consolidation slot: the same query path and the same dig command
+      from the two earlier lessons, now used to answer two questions the learner has probably already
+      hit at work.'
+    covers_outcomes: []
+    estimated_minutes: 2
+    notes_for_writer: 'Cite m01-l01 ''From Typed Name to IP Address: Following One Query'' and m02-l01
+      ''Record Types and What dig Shows You'' by title and id here, and be explicit that nothing new is
+      being added to the query path — this lesson adds two things happening on top of it: copies being
+      kept, and links breaking. State the two questions the lesson answers (''when will my change be live
+      everywhere'' and ''where exactly did this lookup break'') so the learner can tell which half of
+      the lesson they are in. Do not define any new terms in this section.'
+  - type: motivation
+    intent: Surface the two misconceptions this lesson exists to correct, as concrete workplace failures,
+      before any mechanism is explained.
+    covers_outcomes:
+      - m03-l01-o2
+      - m03-l01-o5
+    estimated_minutes: 2
+    notes_for_writer: 'Two short scenes. First: a change saved in the control panel at 09:00 that the
+      author can see working and a colleague in another office still cannot — name the belief ''a saved
+      change is a live change'', say plainly that it is wrong, and give the cost (a migration window planned
+      for five minutes that runs for a day). Second: a ''the site is down'' ticket where the site is demonstrably
+      up — name the reflex ''if the name does not resolve, the server must be down'' and promise three
+      failures where the server is healthy. Withhold TTL, caches and every failure name; this section
+      only creates the questions.'
+  - type: theory
+    intent: 'Build the first mental model: a record''s TTL is a per-holder countdown, and several holders
+      keep copies whose countdowns start at different moments.'
+    covers_outcomes:
+      - m03-l01-o1
+      - m03-l01-o2
+    estimated_minutes: 5
+    notes_for_writer: 'Define TTL as the number of seconds a holder may keep and serve its copy before
+      fetching again, then immediately kill the shared-timer model: there is no single countdown anywhere,
+      there is one per holder, each starting at that holder''s own fetch. Introduce DNS cache, cache layer
+      and cache expiry here, and name the three layers as instances — the browser''s own cache, the operating
+      system''s cache behind the stub resolver from m01-l01, and the recursive resolver''s cache. Stress
+      the consequence that shortens the m01 walk in practice: a lookup stops at the first layer holding
+      an unexpired copy, so most lookups never reach the root at all. Then derive propagation delay rather
+      than asserting it: an edit cannot touch copies already handed out, so the change is universal only
+      when the last holder''s countdown ends, and no countdown restarts at the edit. Do not mention the
+      aa flag or any failure mode yet.'
+    diagram:
+      kind: flowchart
+      shows: Each of the three cache layers holds its own copy with its own countdown, so a lookup is
+        answered by the first layer whose copy has not expired and never reaches the authoritative nameserver
+  - type: theory
+    intent: 'Build the second mental model and the reading skill that supports it: how dig output reveals
+      where an answer came from, and the small set of links where a lookup can stop.'
+    covers_outcomes:
+      - m03-l01-o3
+      - m03-l01-o4
+    estimated_minutes: 5
+    notes_for_writer: 'Two moves, in this order. First, provenance: introduce the authoritative answer
+      flag (aa) as present only when the answering server holds the zone itself, and pair it with the
+      TTL column the learner already read in m02-l01 — a cached answer shows a TTL below the published
+      value and falling, because the resolver is counting down its own copy. Give the two-feature test
+      and say why either feature alone is weak evidence. Second, the failure map: walk the chain from
+      m01-l01 and name what going wrong looks like at each link — the zone genuinely not containing the
+      name (introduce NXDOMAIN, with the two ordinary causes: never published, or published into a zone
+      that is not the delegated one), a referral pointing at a nameserver that never answers (introduce
+      broken delegation), and a cache still handing out an address that is no longer correct (introduce
+      stale answer). Land the point the misconception needs: in the second and third cases the web host
+      can be answering perfectly, because the failure sits in the records or the copies, not at the endpoint.
+      Do not introduce SERVFAIL or negative caching; describe the timeout case as a query that gets no
+      reply.'
+    diagram:
+      kind: flowchart
+      shows: A lookup can stop at three different links of the resolution chain, and only one of the three
+        has anything to do with the web host
+  - type: example
+    intent: 'Show the three things the theory could only assert: a propagation prediction computed from
+      fetch times, provenance read off two dig outputs, and a healthy server sitting behind a failed lookup.'
+    covers_outcomes:
+      - m03-l01-o1
+      - m03-l01-o2
+      - m03-l01-o3
+      - m03-l01-o4
+    estimated_minutes: 6
+    notes_for_writer: 'Order matters: timeline first, dig comparison second, non-example last. Keep all
+      three inside the orbitfoods migration except the non-example, which uses portal.acme-supplies.com.
+      In the worked example show the arithmetic in the open and say at each step which time is being counted
+      from, because the whole outcome turns on that choice. In the contrasting example hold the name,
+      the value and the record type identical across the two outputs so the only readable differences
+      are the flags line and the TTL column. Place the timeline diagram after the arithmetic, not before
+      it.'
+    diagram:
+      kind: timeline
+      shows: The last possible sighting of the old value is fixed by the latest cache fetch that happened
+        before the edit, not by the edit itself
+    examples:
+      - id: m03-l01-e1
+        kind: worked
+        title: When Is the New Address Live Everywhere?
+        demonstrates: That 'when is it live' is arithmetic on each holder's fetch time, and that two users
+          querying in the same minute can legitimately get different addresses
+        covers_outcomes:
+          - m03-l01-o1
+          - m03-l01-o2
+        steps:
+          - 'Fix the facts: www A record edited 09:00 Monday, TTL 86400'
+          - 'Note each holder''s fetch time: resolver A 08:55 Monday, resolver B 02:00 Monday'
+          - Add the TTL to each fetch time, never to the edit time
+          - Take the later expiry as the last possible old answer
+          - 'Test 13:00 Monday: both resolvers old, one that first fetched at 09:30 already new'
+      - id: m03-l01-e2
+        kind: contrasting
+        title: The Same Answer, From Two Different Places
+        demonstrates: That provenance is visible in dig output even when the value is identical, and that
+          one of the two outputs changes if you simply wait ten seconds and ask again
+        covers_outcomes:
+          - m03-l01-o3
+        cases:
+          - 'Asked at the authoritative nameserver: aa in flags, TTL 3600, unchanged when repeated'
+          - 'Asked at the office resolver: no aa in flags, TTL 2384, ten lower ten seconds later'
+        varies: Whether the answering server holds the zone or a cached copy of it
+      - id: m03-l01-e3
+        kind: non_example
+        title: Blaming the Web Server for an NXDOMAIN
+        demonstrates: Which single piece of evidence rules the endpoint out, so the learner rejects the
+          diagnosis for a reason rather than out of habit
+        covers_outcomes:
+          - m03-l01-o4
+        why_not: The host serves the page fine on its IP address; NXDOMAIN comes from the zone, which
+          never contained the name at all
+  - type: guided_practice
+    intent: Have the learner produce a diagnosis themselves from trace evidence, with the question asked
+      before the answer is given.
+    covers_outcomes:
+      - m03-l01-o3
+      - m03-l01-o4
+    estimated_minutes: 4
+    notes_for_writer: 'Introduce dig +trace here, at the point of use, as dig doing the m01 walk out loud
+      rather than as a new tool. Have the learner run it once against a real public domain (example.com
+      or wikipedia.org) so they watch referrals scroll past and can find where the final answer came from.
+      Then hand them a trace on paper for orbitfoods.com that reaches a referral to ns1 and stops with
+      no reply, and pose two questions before answering either: which link stopped, and whether the web
+      host is implicated. Answer only after both are posed. Second, shorter prompt: ask what the TTL column
+      will read if they repeat their live query immediately, then have them check. Do not resolve the
+      ticket scenario here — that is the next section''s work.'
+  - type: independent_practice
+    intent: Make the learner commit to a next diagnostic step under the constraint that only some users
+      are affected, and defend it against a named alternative.
+    covers_outcomes:
+      - m03-l01-o4
+      - m03-l01-o5
+    estimated_minutes: 4
+    notes_for_writer: 'Give the ticket cold: ''our site is down'', some users fine, the affected ones
+      all in one office, a teammate reaching for a web server restart. Require three parts in writing
+      — the step, the alternative rejected, and what the step would rule in or out — and say the mark
+      is on the third part, not on matching the author''s preferred step. Tell them the one-office constraint
+      is the evidence that must do the work. Do not supply a model answer inside the prompt; a short key
+      afterwards may name two acceptable steps (comparing the authoritative answer with the office resolver''s
+      answer, or reading the TTL and value the office resolver is serving) and what each settles. No new
+      terminology.'
+  - type: reflection
+    intent: Force a retrieval of the belief the learner walked in with, so the correction attaches to
+      something instead of being filed as new information.
+    covers_outcomes:
+      - m03-l01-o5
+    estimated_minutes: 1
+    notes_for_writer: Two prompts, no exposition. Ask the learner to write the sentence they would have
+      said last week about how long a DNS change takes, and what they would now add to it. Then ask which
+      of the three failure points they would check first on their own systems, and why that one. A few
+      lines only; this section earns its place by asking, not explaining.
+  - type: summary
+    intent: Close the course by tying the three lessons into one procedure the learner can carry away.
+    covers_outcomes: []
+    estimated_minutes: 1
+    notes_for_writer: 'Compress to two claims and one habit: countdowns are per holder and start at the
+      fetch, and a failed lookup names a link rather than a server. The habit — before touching the endpoint,
+      compare what the authoritative nameservers say against what the affected client''s resolver says.
+      Cite m01-l01 and m02-l01 by title and id once more as what made this possible. This is the final
+      lesson of the course, so preview nothing and promise no further material.'

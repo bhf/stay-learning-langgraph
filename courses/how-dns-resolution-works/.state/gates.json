@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "gates": {
+    "design": {
+      "approved": true,
+      "at": "2026-08-13",
+      "comment": "sequence looks right",
+      "covered": {
+        "audience.yaml": "02f1c626d4d4f164",
+        "curriculum.yaml": "e79aed7b24dda9be",
+        "outcomes.yaml": "15610a67f617a55e",
+        "assessment.yaml": "2e61ebc2ea634239"
+      }
+    },
+    "plan": {
+      "approved": true,
+      "at": "2026-08-13",
+      "comment": "section shape looks right",
+      "covered": {
+        "audience.yaml": "02f1c626d4d4f164",
+        "curriculum.yaml": "e79aed7b24dda9be",
+        "outcomes.yaml": "15610a67f617a55e",
+        "assessment.yaml": "2e61ebc2ea634239",
+        "modules/m01-who-answers-a-dns-query/l01-from-typed-name-to-ip-address-following-one-query.plan.yaml": "4046c8ca0daf8079",
+        "modules/m02-reading-dns-records/l01-record-types-and-what-dig-shows-you.plan.yaml": "27e8faf141a5c131",
+        "modules/m03-caching-ttl-and-where-lookups-break/l01-why-changes-take-time-and-why-lookups-fail.plan.yaml": "a584af1917955bf3"
+      }
+    }
+  }
+}

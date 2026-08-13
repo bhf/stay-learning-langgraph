@@ -1,0 +1,111 @@
+schema_version: 1
+lesson: m02-l01
+items:
+  - id: m02-l01-q1
+    assesses: m02-l01-o1
+    bloom: remember
+    kind: multiple_choice
+    prompt: You run dig against a domain and one line in the answer section has record type NS. What kind
+      of value does that line hold?
+    options:
+      - text: The hostname of a nameserver authoritative for the zone
+        correct: true
+      - text: The IPv4 address of the domain's web server
+        correct: false
+        why_wrong: That's what an A record holds. An NS record names a server rather than addressing one,
+          so it carries a hostname, not an IP.
+      - text: Arbitrary text supplied by a third party
+        correct: false
+        why_wrong: That's the TXT record's value. NS is about delegation to a nameserver, not about publishing
+          an arbitrary string.
+      - text: The hostname of a mail exchanger with a priority number
+        correct: false
+        why_wrong: That's an MX record. NS has no priority field, and the hostname it carries is a nameserver
+          for the zone, not a destination for mail.
+  - id: m02-l01-q2
+    assesses: m02-l01-o2
+    bloom: understand
+    kind: multiple_choice
+    prompt: A learner looks up www.techmart.io and gets three addresses back. A minute later they look
+      it up again and get the same three addresses, but in a different order. What does this show?
+    options:
+      - text: The name has several A records, and the order they're returned in can vary between lookups
+        correct: true
+      - text: The domain's IP address changed in the minute between the two lookups
+        correct: false
+        why_wrong: The same three addresses came back both times, only reordered, so nothing actually
+          changed. This reads a reshuffle as a change.
+      - text: The first lookup failed, and the second one returned stale cached data instead
+        correct: false
+        why_wrong: Both lookups returned three valid addresses, which isn't what a failure looks like,
+          and reordering isn't a symptom of staleness.
+      - text: This means the name actually has a CNAME record, not an A record
+        correct: false
+        why_wrong: A CNAME answer would return another domain name, not a set of addresses. Getting three
+          IPs back means A records, not an alias.
+  - id: m02-l01-q3
+    assesses: m02-l01-o3
+    bloom: apply
+    kind: multiple_choice
+    prompt: You want to request only the MX records for github.com. Which command actually does that?
+    options:
+      - text: dig github.com MX
+        correct: true
+      - text: dig github.com
+        correct: false
+        why_wrong: With no type argument, dig defaults to an A lookup. This returns github.com's address
+          records, not its MX records.
+      - text: nslookup github.com MX
+        correct: false
+        why_wrong: Without the -type= flag, nslookup treats "MX" as a second hostname to look up rather
+          than a record type, so it won't return mail records.
+      - text: dig @MX github.com
+        correct: false
+        why_wrong: The @ prefix tells dig which server to query. This tries to use "MX" as a nameserver
+          address instead of requesting the MX record type.
+  - id: m02-l01-q4
+    assesses: m02-l01-o4
+    bloom: apply
+    kind: multiple_choice
+    prompt: orbitfoods.com is moving its email to a hosted mail provider. The provider has given you the
+      hostname of their mail server. Which record type should you create for orbitfoods.com to route mail
+      there?
+    options:
+      - text: An MX record, with the provider's mail server hostname and a priority number
+        correct: true
+      - text: An A record, with the provider's mail server's IP address
+        correct: false
+        why_wrong: Sending mail servers query MX, not A, and an A record has no priority field. Even a
+          correct address here won't get mail delivered.
+      - text: A CNAME record, pointing orbitfoods.com at the provider's hostname
+        correct: false
+        why_wrong: A CNAME on the bare domain would alias all of orbitfoods.com's records, and mail transfer
+          agents still look for MX, not a bare alias, to find where to deliver mail.
+      - text: A TXT record, containing the provider's mail server hostname
+        correct: false
+        why_wrong: TXT holds arbitrary text that verifying parties read; mail delivery software doesn't
+          consult TXT to find where to send messages.
+  - id: m02-l01-q5
+    assesses: m02-l01-o5
+    bloom: analyze
+    kind: multiple_choice
+    prompt: |-
+      A dig answer section for images.techmart.io reads:
+      images.techmart.io.  300  IN  CNAME  cdn7.fastimages.net.
+      cdn7.fastimages.net.   60  IN  A      203.0.113.44
+      Which statement correctly describes what happened?
+    options:
+      - text: images.techmart.io has no A record of its own; 203.0.113.44 belongs to cdn7.fastimages.net
+        correct: true
+      - text: images.techmart.io owns 203.0.113.44 directly
+        correct: false
+        why_wrong: The address line is owned by cdn7.fastimages.net, the CNAME's target, not by the name
+          that was originally queried.
+      - text: cdn7.fastimages.net is an alias for images.techmart.io
+        correct: false
+        why_wrong: 'The CNAME points the other way: images.techmart.io is the alias, and cdn7.fastimages.net
+          is the real name that owns the address.'
+      - text: The resolver only needed to ask one question to get this answer
+        correct: false
+        why_wrong: 'A CNAME chain takes two questions: one that returns the alias, and a second for the
+          target name''s A record. One question would have returned no address at all.'

@@ -1,0 +1,203 @@
+schema_version: 1
+lesson:
+  id: m01-l01
+  title: 'From Typed Name to IP Address: Following One Query'
+  outcomes:
+    - m01-l01-o1
+    - m01-l01-o2
+    - m01-l01-o3
+    - m01-l01-o4
+  estimated_minutes: 30
+  terminology_introduced:
+    - name resolution
+    - stub resolver
+    - recursive resolver
+    - root server
+    - TLD server
+    - authoritative nameserver
+    - zone
+    - referral
+    - delegation
+  references_previous: []
+  continuity:
+    example_domain: 'A laptop in a small office with empty caches, opening two sites in a browser: an
+      external retailer, www.orbitfoods.com, and an internal status page reached by name'
+    assumed_familiar:
+      - 'The client-server model: a client sends a request, a server sends a response'
+      - What an IP address is and that it identifies a host on a network
+      - That a browser makes an HTTP request to a server to load a page
+      - Comfort with a terminal, though this lesson uses no commands
+sections:
+  - type: introduction
+    intent: Anchor the whole lesson to one concrete unanswered question the learner already has, so every
+      later section is an instalment on it
+    covers_outcomes: []
+    estimated_minutes: 2
+    notes_for_writer: 'Open on the laptop typing www.orbitfoods.com and the page appearing. Pose the question
+      the lesson answers: between the Enter key and the first byte of the page, something turned a name
+      into an address, and somebody had to be asked. Name the two things the learner will be able to do
+      by the end (draw the chain, and tell a name failure apart from a connection failure). Do not name
+      any participant yet and do not preview the chain -- the theory section needs the surprise that no
+      single server holds the answer. No new terms here.'
+  - type: motivation
+    intent: Make the learner want the distinction between resolution and connection by showing that without
+      it two different faults look identical
+    covers_outcomes:
+      - m01-l01-o4
+    estimated_minutes: 2
+    notes_for_writer: 'Surface the misconception head-on: ''DNS is slow'' and ''the network is slow''
+      get treated as the same sentence. Give the two office reports in one line each -- a site that errors
+      in a second with ''cannot be found'', and a site that spins on ''connecting'' for thirty seconds
+      -- and note that both are reported as ''the site is down''. Withhold the resolution: state only
+      that these are two different faults at two different moments, and that telling them apart needs
+      to know when the name stops being a name. Introduce the term name resolution here, at the point
+      of use, and nothing else.'
+  - type: theory
+    intent: Replace the one-central-server model with a delegation hierarchy in which each level knows
+      only the next, and name every participant in contact order
+    covers_outcomes:
+      - m01-l01-o1
+      - m01-l01-o2
+      - m01-l01-o3
+    estimated_minutes: 6
+    notes_for_writer: 'State the misconception explicitly before correcting it: most people picture one
+      big DNS server that knows every domain. Kill it with the scale argument, then introduce the participants
+      strictly in contact order -- stub resolver (on the learner''s own machine; say so plainly, a1 stars
+      it), recursive resolver, root server, TLD server, authoritative nameserver. Introduce zone as the
+      slice of the namespace a server actually holds, referral as the reply that says ''not me, ask these'',
+      delegation as the arrangement that makes referrals possible. Draw the o2 contrast sharply and in
+      one place: the recursive resolver is the only participant that asks questions on somebody else''s
+      behalf and keeps chasing referrals; the authoritative nameserver answers for its own zones and never
+      chases anything for anyone. Say in one clause only that a recursive resolver may already hold an
+      answer from an earlier lookup, then move on -- no TTL, no expiry, no propagation, that is m03. Place
+      the diagram after the participants are named and before the o2 contrast.'
+    diagram:
+      kind: sequence
+      shows: Every server the recursive resolver asks returns only a pointer to the next one; only the
+        authoritative nameserver returns an address
+  - type: theory
+    intent: Establish that resolution finishes before any connection is attempted, giving the learner
+      a fixed boundary to reason about failures against
+    covers_outcomes:
+      - m01-l01-o4
+    estimated_minutes: 2
+    notes_for_writer: 'One claim, stated flatly and defended: the address must be in hand before the first
+      packet of a connection can be addressed to anything, so the two phases cannot overlap. Derive the
+      diagnostic consequence rather than asserting it -- if an address came back, resolution succeeded
+      whatever happened afterwards; if no address ever came back, nothing was ever connected to. Reuse
+      the two reports from the motivation section without resolving them yet; the example section does
+      that. Introduce no new terms here.'
+    diagram:
+      kind: flowchart
+      shows: The connection attempt cannot begin until resolution has produced an address, so any fault
+        sits on one side of that boundary or the other
+  - type: example
+    intent: Show the chain actually being walked, then hand the learner the last steps, and bound the
+      concept at both edges
+    covers_outcomes:
+      - m01-l01-o1
+      - m01-l01-o3
+      - m01-l01-o4
+    estimated_minutes: 6
+    notes_for_writer: 'Order matters: full worked trace first, then the faded one, then the two boundary
+      examples. In the worked trace the payload is why each reply is a referral and not an address --
+      say at each hop what that server does and does not hold. In the completion example the .co.uk shape
+      is the whole point: the TLD is .uk, and the .uk servers refer on to the nameservers for harbourbooks.co.uk.
+      Do not answer the withheld steps anywhere in this section or in the summary; only the guided practice
+      section confirms them. Keep the non-example to a paragraph. Never show a single server returning
+      the address directly except as the thing being refuted.'
+    examples:
+      - id: m01-l01-e1
+        kind: worked
+        title: Walking www.orbitfoods.com from an empty cache
+        demonstrates: That the recursive resolver makes four separate round trips, and what is in each
+          reply that forces the next one
+        covers_outcomes:
+          - m01-l01-o1
+          - m01-l01-o3
+        steps:
+          - Browser hands the name to the stub resolver on the laptop
+          - Stub resolver asks its configured recursive resolver, then waits
+          - Recursive resolver asks a root server; gets a referral to .com
+          - Recursive resolver asks a .com TLD server; gets a referral to orbitfoods.com nameservers
+          - Recursive resolver asks the authoritative nameserver; gets the address
+          - Recursive resolver returns the address to the stub; browser now connects
+      - id: m01-l01-e2
+        kind: completion
+        title: Finishing the walk for stock.harbourbooks.co.uk
+        demonstrates: 'That a two-label suffix adds no new participant: the TLD is .uk, and the extra
+          level is one more referral rather than a special case'
+        covers_outcomes:
+          - m01-l01-o3
+        steps:
+          - Stub resolver passes the name to the recursive resolver
+          - Recursive resolver asks a root server; gets a referral to .uk
+          - Recursive resolver asks a .uk TLD server; reply withheld
+          - Recursive resolver asks whoever that reply named; reply withheld
+        learner_completes: 'The contents of the last two replies: which nameservers .uk points to, and
+          which participant finally returns the address'
+      - id: m01-l01-e3
+        kind: non_example
+        title: The browser retrying a stalled connection
+        demonstrates: Where resolution has already ended, so retry noise after an address is in hand can
+          never be a name problem
+        covers_outcomes:
+          - m01-l01-o4
+        why_not: 'No name is being translated: the address was already returned, so nothing in this phase
+          can be a resolution failure'
+      - id: m01-l01-e4
+        kind: contrasting
+        title: Two reports about the same internal status page
+        demonstrates: Which single observation decides the diagnosis, when duration and user-visible symptom
+          are useless for deciding it
+        covers_outcomes:
+          - m01-l01-o4
+        cases:
+          - Name never returns an address; the site loads fine by IP
+          - Address returns in 15 ms; the connection then hangs thirty seconds
+        varies: Whether the name-to-address step ever completed
+  - type: guided_practice
+    intent: Make the learner retrieve the chain and the recursive-versus-authoritative distinction from
+      memory before the lesson confirms it
+    covers_outcomes:
+      - m01-l01-o1
+      - m01-l01-o2
+      - m01-l01-o3
+    estimated_minutes: 5
+    notes_for_writer: 'Three prompts, each asking before telling. First: from memory, list the five participants
+      in contact order and mark the one on your own machine, then reveal and correct. Second: confirm
+      the two withheld replies from the completion example, but only after the learner has committed to
+      an answer. Third, the o2 rehearsal: give the colleague''s claim that recursive and authoritative
+      servers are the same job under different ownership, ask for two sentences in the learner''s own
+      words, then supply a model answer with the instruction to check it names who asks on whose behalf
+      and who chases referrals -- and not to copy it. Call out the two failure shapes seen most often:
+      root described as knowing the address, and ''the resolver looks it up'' with no hops.'
+  - type: independent_practice
+    intent: Produce the two artefacts the assessment asks for, on material the lesson has not walked through
+    covers_outcomes:
+      - m01-l01-o3
+      - m01-l01-o4
+    estimated_minutes: 5
+    notes_for_writer: 'Two tasks, no scaffolding, answers not given inline. First: a numbered walkthrough
+      for a domain the lesson has not used -- choose a suffix shape different from both examples, a plain
+      .org or .de name -- stating for each step who is asked and what comes back. Give the self-check
+      as criteria rather than a model answer: at least four steps, every reply before the last is a referral,
+      root points at the TLD only. Second: two fresh symptom reports, assigned to resolution or connection
+      with the deciding clue quoted, plus one sentence on why the ordering of the phases makes that clue
+      decisive. Tell the learner outright that ''it was slow'' is never the clue.'
+  - type: summary
+    intent: Compress the lesson to the two claims the rest of the course depends on
+    covers_outcomes: []
+    estimated_minutes: 1
+    notes_for_writer: 'Two sentences of substance: no participant holds the whole answer, each level only
+      knows the next; and resolution finishes before any connection starts. List the five participants
+      once, in order. Do not reveal the withheld completion steps or the independent practice answers
+      here.'
+  - type: next_lesson
+    intent: Hand off to record types by naming the question this lesson deliberately left open
+    covers_outcomes: []
+    estimated_minutes: 1
+    notes_for_writer: Point out that the authoritative nameserver's final reply was described only as
+      'the address', that what it actually returns is a record of a particular type, and that one name
+      can hold several. Next comes what those records are and which one answers which question. Do not
+      name specific record types and do not open caching or TTL.

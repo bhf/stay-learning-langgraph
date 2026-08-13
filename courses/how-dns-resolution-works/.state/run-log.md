@@ -1,0 +1,15 @@
+- 2026-08-13 | scaffold | created how-dns-resolution-works
+- 2026-08-13 | audience-analyst | 5 misconceptions, 5 to teach
+- 2026-08-13 | curriculum-designer | 3 modules, 3 lessons, 90 minutes
+- 2026-08-13 | outcomes-designer | 14 outcomes across 3 lessons
+- 2026-08-13 | assessment-designer | 14 formative, 3 checkpoints, 7 diagnostic
+- 2026-08-13 | design-gate | approved: sequence looks right
+- 2026-08-13 | module-planner | m01: 1 lessons, 9 sections, 9 new terms
+- 2026-08-13 | module-planner | m02: 1 lessons, 10 sections, 12 new terms
+- 2026-08-13 | module-planner | m03: 1 lessons, 9 sections, 10 new terms
+- 2026-08-13 | plan-gate | approved: section shape looks right
+- 2026-08-13 | wave | 13 files written across 3 lessons
+- 2026-08-13 | glossary-merge | 31 terms
+- 2026-08-13 | validate | 22 defects
+- 2026-08-13 | repair | round 1: 22 -> 22 defects, 6 files rewritten
+- 2026-08-13 | repair | stopped: a round fixed nothing, so another would return the same text, 22 defects remain

@@ -1,0 +1,87 @@
+schema_version: 1
+lesson: m01-l01
+items:
+  - id: m01-l01-q1
+    assesses: m01-l01-o1
+    bloom: remember
+    kind: multiple_choice
+    prompt: A laptop with a completely empty cache looks up a name for the first time. Which sequence
+      correctly lists who gets contacted, from first to last?
+    options:
+      - text: Stub resolver, recursive resolver, root server, TLD server, authoritative nameserver
+        correct: true
+      - text: Recursive resolver, stub resolver, root server, TLD server, authoritative nameserver
+        correct: false
+        why_wrong: This puts the recursive resolver first. The stub resolver is the piece running on the
+          learner's own machine, and it is the one the browser hands the name to before anything leaves
+          the laptop.
+      - text: Stub resolver, root server, recursive resolver, TLD server, authoritative nameserver
+        correct: false
+        why_wrong: This has the stub resolver contacting the root server directly. The stub never talks
+          to root, TLD, or authoritative servers itself; it only ever asks its configured recursive resolver,
+          which does that chasing on its behalf.
+      - text: Stub resolver, recursive resolver, authoritative nameserver, root server, TLD server
+        correct: false
+        why_wrong: This has the authoritative nameserver contacted third, as if the recursive resolver
+          already knew which one to ask. It only learns that from the referrals it gets from root and
+          then the TLD server, so those two have to come first.
+  - id: m01-l01-q2
+    assesses: m01-l01-o2
+    bloom: understand
+    kind: short_answer
+    prompt: A colleague says a recursive resolver and an authoritative nameserver are the same kind of
+      server, just run by different organisations. Using your own words rather than the lesson's, explain
+      what each one does that the other never does.
+    success_criteria: States that the recursive resolver asks questions on the client's behalf and keeps
+      following referrals until it reaches an answer, and that the authoritative nameserver answers only
+      for the zones it holds and never chases a referral for anyone else. Marked wrong if it only names
+      one side, if it describes them as interchangeable, or if it copies the lesson's own sentences rather
+      than restating the idea.
+  - id: m01-l01-q3
+    assesses: m01-l01-o3
+    bloom: analyze
+    kind: multiple_choice
+    prompt: During a lookup of shop.example.de, the recursive resolver asks a .de TLD server and gets
+      a reply back. What does that reply contain?
+    options:
+      - text: A pointer to a root server, so the resolver can restart the lookup from the top
+        correct: false
+        why_wrong: Referrals only ever point further down the hierarchy, never back up to root. The resolver
+          already passed root to get here, so a .de TLD server cannot send it backwards.
+      - text: The IP address of shop.example.de
+        correct: false
+        why_wrong: This treats the TLD server as if it held the final record. TLD servers hold only the
+          zone for their TLD (.de), not the records for individual domains beneath it, so they can never
+          hand back an address directly.
+      - text: A referral naming the authoritative nameservers for example.de
+        correct: true
+      - text: Nothing, because .de is not one of the TLDs a resolver can query directly
+        correct: false
+        why_wrong: Every TLD, not only ones like .com, has TLD servers a recursive resolver can query;
+          there is nothing special about .de that would make the lookup fail at this step.
+  - id: m01-l01-q4
+    assesses: m01-l01-o4
+    bloom: analyze
+    kind: multiple_choice
+    prompt: A user reports that visiting internal.example.com immediately shows 'server not found,' with
+      no page ever appearing. Typing the server's known IP address directly into the browser loads the
+      page normally. What has failed?
+    options:
+      - text: The connection failed, because the site would not load
+        correct: false
+        why_wrong: '''The site would not load'' is the symptom, not the diagnosis, and it fits both fault
+          types equally. The clue that decides it is that the IP address worked directly, which only makes
+          sense if resolution, not the connection, was the broken step.'
+      - text: 'Resolution failed: the name never produced an address, and the direct IP request shows
+          the server itself is reachable'
+        correct: true
+      - text: It cannot be determined without knowing how long the error took to appear
+        correct: false
+        why_wrong: Duration never decides this; a fast failure and a slow one can both be resolution failures
+          or both be connection failures. The deciding clue here is that the raw IP address works, which
+          duration does not tell you.
+      - text: Both resolution and the connection failed, since the site was inaccessible by name either
+          way
+        correct: false
+        why_wrong: The direct IP address loading fine shows the connection to that server works. Only
+          the name-to-address step is broken, so calling both phases failed contradicts the one clue given.

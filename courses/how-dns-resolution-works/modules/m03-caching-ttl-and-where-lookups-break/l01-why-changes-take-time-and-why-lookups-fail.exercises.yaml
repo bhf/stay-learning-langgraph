@@ -1,0 +1,137 @@
+schema_version: 1
+lesson: m03-l01
+exercises:
+  - id: m03-l01-x1
+    exercises: m03-l01-o2
+    kind: analysis
+    estimated_minutes: 8
+    setup: 'Work this out on paper; no terminal needed. A DNS record for orbitfoods.com is edited at 10:15
+      on Tuesday. Its TTL is 1800 seconds. Three resolvers hold copies fetched at different times: Resolver
+      P fetched the old value at 10:10 Tuesday, Resolver Q fetched the old value at 09:50 Tuesday, and
+      Resolver R fetched the record at 10:20 Tuesday, five minutes after the edit.'
+    task: Work out the exact clock time after which no resolver anywhere could still be serving the old
+      value, using only the fetch times given. State which resolver's countdown sets that time, and why
+      it is not the resolver that fetched closest to the edit. Then say what a query sent to each of the
+      three resolvers at 10:22 Tuesday would return.
+    hints:
+      - Each resolver's countdown starts at its own fetch time, not at the edit time.
+      - Add the TTL to each pre-edit fetch time separately and compare the three results.
+      - The resolver that fetched most recently before the edit is not necessarily the first to refresh
+        — check which fetch time, plus the TTL, lands latest.
+    solution: 'Resolver P fetched at 10:10 and expires at 10:10 + 30 minutes = 10:40 Tuesday. Resolver
+      Q fetched at 09:50 and expires at 10:20 Tuesday. Resolver R fetched at 10:20, after the edit, so
+      it already holds the new value. The last pre-edit copy to expire is Resolver P''s, at 10:40 Tuesday
+      — that is the moment after which the old value can no longer be served anywhere. This is not Resolver
+      Q, even though Q fetched earlier and further from the edit; what matters is fetch time plus TTL,
+      not closeness to the edit. At 10:22 Tuesday: Resolver P still returns the old value (its copy does
+      not expire until 10:40); Resolver Q, whose copy expired at 10:20, has already refetched and now
+      returns the new value; Resolver R returns the new value, since it fetched after the edit.'
+    success_criteria: 'States 10:40 Tuesday as the time after which every resolver is guaranteed to serve
+      the new value, and attributes it to Resolver P''s expiry (10:10 fetch plus 1800-second TTL). Explains
+      that this is Resolver P and not Resolver Q, because Q''s earlier fetch time plus its TTL produces
+      an earlier expiry (10:20) despite Q having fetched further from the edit. Correctly states the 10:22
+      answers: P old, Q new, R new. An answer treating ''fetched closest to the edit'' as equivalent to
+      ''expires soonest'', or naming ''immediately'' as the propagation time, fails.'
+  - id: m03-l01-x2
+    exercises: m03-l01-o3
+    kind: hands_on
+    estimated_minutes: 10
+    setup: A terminal with dig installed and internet access. Pick a real, currently registered domain
+      you have not queried yet in this course — not wikipedia.org or example.com.
+    task: Find your chosen domain's authoritative nameservers and query one of them directly for its A
+      record. Then query the same A record through your normal resolver twice, at least ten seconds apart.
+      Decide which of the three outputs is authoritative and which are cached, using only the evidence
+      inside each output — the flags line and the TTL column — and write down the two features that convinced
+      you for each judgement.
+    hints:
+      - The aa flag appears only in output from a server that holds the zone itself, not in output from
+        a caching resolver.
+      - A TTL that has dropped between two identical queries, taken seconds apart, marks a cache counting
+        down its own copy.
+      - The server you queried directly with @ should behave differently across repeats than the one you
+        queried without @.
+    solution: Querying the authoritative nameserver directly (dig @ns... domain A) returns aa in the flags
+      line, and its TTL matches the record's published value every time it is repeated, because that server
+      is not counting anything down — it holds the zone. Querying the normal resolver (dig domain A) returns
+      no aa flag, and its TTL is lower on the second run than the first, by roughly the number of seconds
+      that passed between the two queries, because the resolver is serving its own cached copy and counting
+      it down.
+    success_criteria: Correctly labels the @-nameserver output as authoritative, citing both the presence
+      of aa and an unchanging TTL. Correctly labels the resolver output as cached, citing both the absence
+      of aa and a TTL that fell by roughly the elapsed number of seconds between the two runs. Records
+      the actual TTL numbers observed rather than only describing the pattern. An answer relying on only
+      one of the two features, or on which command was typed rather than the output itself, is incomplete.
+  - id: m03-l01-x3
+    exercises: m03-l01-o4
+    kind: analysis
+    estimated_minutes: 8
+    setup: |-
+      Three incident reports land in your queue for vendor.northgate-supplies.net, a supplier domain your company just onboarded. Each report includes a dig snippet.
+
+      Case (a): dig for www.vendor.northgate-supplies.net returns status NXDOMAIN, with the authority section showing the SOA record for vendor.northgate-supplies.net. The supplier's IT team insists they created this record yesterday, and pinging their known IP address directly succeeds.
+
+      Case (b): dig +trace shows a referral — vendor.northgate-supplies.net. 172800 IN NS ns3.northgate-supplies.net. — followed by 'connection timed out; no servers could be reached'.
+
+      Case (c): dig returns an answer section showing www.vendor.northgate-supplies.net. 41 IN A 198.51.100.7, but browsing to that address gives 'connection refused'. The company finished migrating hosts two hours ago, to 203.0.113.20, and powered off the old server at the same time.
+    task: For each case, name the exact link in the resolution chain where the lookup broke, using the
+      terms from this lesson. Then, for whichever case shows it most clearly, state why the phrase 'the
+      site is down' does not describe what actually happened.
+    hints:
+      - 'Match each symptom to one of the three named failure points: the zone not containing the name,
+        a referral that goes nowhere, or a cache still serving an old value.'
+      - In case (a), NXDOMAIN with the parent zone's own SOA in the authority section tells you something
+        about whether the name exists in that zone at all, regardless of what the supplier claims.
+      - In case (c), a TTL of 41 that keeps falling is a strong clue about where that answer came from
+        and how close it is to expiring.
+    solution: '(a) The zone itself does not contain the name: NXDOMAIN with the parent zone''s SOA in
+      the authority section means the queried name was never found there, whatever the supplier believes
+      was created. Either the record was never actually published, or it was published into a zone other
+      than the one delegated for this name. The web server answering pings by IP is irrelevant, because
+      the failure sits in the records, not the host. (b) Broken delegation: the referral names ns3.northgate-supplies.net,
+      but the query to that server gets no reply at all, so the chain stops between the TLD and this zone''s
+      authoritative server. The target web server is never even reached by the lookup. (c) A stale cached
+      answer: the resolver is still serving 198.51.100.7 because its copy has not expired, even though
+      the authoritative data now points at 203.0.113.20. The falling TTL of 41 marks this as a cache winding
+      down rather than a fresh answer. The phrase ''the site is down'' fits none of the three, but it
+      is clearest in (b): no web server, healthy or not, is ever involved in a lookup that times out at
+      the delegation step.'
+    success_criteria: Attributes case (a) to the zone not containing the name, case (b) to a broken delegation,
+      and case (c) to a stale cached answer, using those terms or a close paraphrase. Explains for at
+      least one case, with reference to the specific evidence given (the SOA and NXDOMAIN pairing, the
+      timeout after the referral, or the falling TTL), why the web server's health is beside the point.
+      An answer that reaches the right label by guessing rather than by citing the dig evidence, or that
+      blames the web server in any case, fails that case.
+  - id: m03-l01-x4
+    exercises: m03-l01-o5
+    kind: design
+    estimated_minutes: 8
+    setup: 'A ticket arrives: ''Customers at our Manchester call centre can''t reach login.orbitfoods.com;
+      everyone else is fine.'' Your teammate wants to fail the whole site over to a backup CDN right away,
+      which will take login.orbitfoods.com offline for about four minutes during the switch.'
+    task: Recommend the single next diagnostic step you would take before agreeing to the CDN failover.
+      Name the alternative you are rejecting, and state what your step would tell you if the answer comes
+      back one way, and what it would tell you if it comes back the other way. Treat the fact that only
+      one office is affected as evidence your reasoning has to use, not a detail to mention and move past.
+    hints:
+      - A symptom confined to one office points at something specific to what that office's lookups touch,
+        not at the site or server as a whole.
+      - An alternative is only worth rejecting if you can say what it would have missed.
+      - State your recommended step so that both possible outcomes — evidence that DNS is involved, and
+        evidence that it isn't — are clear before you run it.
+    solution: 'Query the authoritative nameservers for login.orbitfoods.com directly with dig, and compare
+      that answer''s value and TTL against what the Manchester office''s own resolver returns for the
+      same name. Reject the immediate CDN failover: it costs four minutes of full outage and assumes a
+      server or capacity problem, which the single-office pattern argues against — a genuine server or
+      CDN failure would not usually respect office boundaries this cleanly, while a resolver holding a
+      stale cached copy would. If the authoritative answer and Manchester''s answer match, DNS is exonerated,
+      the CDN failover becomes a more reasonable next move, and the search shifts to the network path
+      or the server itself. If they differ — Manchester''s resolver serving an older value with a TTL
+      still counting down — that confirms a stale cache confined to that office, which clears on its own
+      once the TTL expires, and no failover is needed.'
+    success_criteria: 'Names one concrete diagnostic step: comparing the authoritative answer against
+      the Manchester resolver''s answer, or equivalently inspecting the value and TTL that resolver is
+      currently serving. Explicitly names the CDN failover as the rejected alternative. States what a
+      match between the two answers would rule in or out, and what a mismatch would rule in or out. Uses
+      the one-office pattern as part of the argument for delaying the failover, rather than as an unused
+      detail. A recommendation missing the rejected alternative, or missing what the step would settle
+      either way, fails regardless of which step was chosen.'

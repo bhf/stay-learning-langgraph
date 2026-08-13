@@ -1,0 +1,56 @@
+schema_version: 1
+learner_profile:
+  experience: beginner
+  industry: general
+  language: en
+  time_available: 90 minutes total, 30 minute sessions
+  motivation:
+    - Diagnose slow or failing requests that turn out to be DNS-related
+    - Understand what happens between typing a domain name and getting an IP address, end to end
+    - Read and reason about DNS records (A, CNAME, MX, NS, TXT) when configuring services or deployments
+    - Use tools like dig or nslookup to inspect and troubleshoot DNS behaviour
+    - Predict how long a DNS change will take to propagate and why
+  prerequisites:
+    assumed:
+      - Basic client-server model (requests, responses, servers hosting services)
+      - What an IP address is and that it identifies a host on a network
+      - Comfortable using a terminal / command line
+      - Basic familiarity with HTTP (a browser or app makes a request to a server)
+    must_teach:
+      - The hierarchical structure of DNS (root, TLD, authoritative servers) and how a query walks through
+        it
+      - The difference between recursive resolvers and authoritative servers, and who does what
+      - Common DNS record types and what each one is for (A, AAAA, CNAME, MX, NS, TXT)
+      - How caching and TTL work at each layer (browser, OS, resolver) and what that implies for propagation
+        delay
+      - How to use dig/nslookup to inspect a domain's resolution path and diagnose problems
+  constraints: []
+  common_misconceptions:
+    - misconception: There's one central 'DNS server' out there that a lookup asks, and it just knows
+        the answer for every domain.
+      correction: 'DNS is a distributed hierarchy: a resolver walks from root servers to TLD servers to
+        the authoritative server for the specific domain, and each level only knows how to point to the
+        next.'
+      address_in: m01-l01
+    - misconception: When you change a DNS record, the change takes effect everywhere almost immediately.
+      correction: Resolvers and clients cache records for the duration of the TTL, so a change only becomes
+        visible everywhere once every cache holding the old value has expired, which can take minutes
+        to days.
+      address_in: m03-l01
+    - misconception: A domain name maps to exactly one fixed IP address, like a permanent alias.
+      correction: A domain can resolve to multiple IPs, different IPs depending on location or load balancing,
+        or to another domain name via CNAME, so the mapping can be one-to-many and can change between
+        lookups.
+      address_in: m02-l01
+    - misconception: DNS resolution is part of establishing the connection to the server, so 'DNS is slow'
+        means the same thing as 'the network connection is slow.'
+      correction: DNS resolution is a separate step that happens before any connection attempt; it only
+        translates a name to an address, and a slow DNS lookup is a distinct failure mode from a slow
+        or failed TCP/TLS connection to that address.
+      address_in: m01-l01
+    - misconception: If a domain fails to resolve, the problem must be with the domain's own server being
+        down.
+      correction: 'A failed resolution can occur at any point in the chain: a misconfigured record, an
+        expired or unreachable authoritative server, a broken delegation, or a caching resolver issue,
+        often with the target server itself perfectly healthy.'
+      address_in: m03-l01

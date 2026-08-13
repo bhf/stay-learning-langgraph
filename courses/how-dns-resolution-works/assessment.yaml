@@ -1,0 +1,353 @@
+schema_version: 1
+diagnostic:
+  items:
+    - id: dg1
+      prompt: In one or two sentences, describe what actually happens when your laptop needs the IP address
+        for a domain it has never looked up before. Who is asked, and how does whoever is asked come to
+        know the answer?
+      probes: misconception
+      target: There's one central 'DNS server' out there that a lookup asks, and it just knows the answer
+        for every domain.
+      reveals: An answer naming a single server that 'has all the domains' or 'looks it up in its database'
+        shows the distributed-hierarchy model is absent. m01-l01 then has to spend its opening on the
+        referral chain (root -> TLD -> authoritative) before any vocabulary is introduced, and the caching
+        material in m03-l01 must be re-anchored, since a single all-knowing server gives caching nowhere
+        to live.
+    - id: dg2
+      prompt: A user says 'the site is slow because DNS is slow.' Is that the same statement as 'the network
+        connection to the server is slow'? Say why or why not.
+      probes: misconception
+      target: DNS resolution is part of establishing the connection to the server, so 'DNS is slow' means
+        the same thing as 'the network connection is slow.'
+      reveals: Treating the two as the same statement shows resolution is not seen as a discrete step
+        that finishes before any connection is attempted. m01-l01 must then make the name-then-connect
+        ordering explicit with a timeline before outcome o4 is attempted, and m03-l01's diagnosis work
+        will need extra time because the learner cannot yet separate a slow lookup from a slow TCP/TLS
+        handshake.
+    - id: dg3
+      prompt: You change the IP address a domain points to at 09:00 today. When will visitors around the
+        world start reaching the new address? Give a rough answer and say what it depends on.
+      probes: misconception
+      target: When you change a DNS record, the change takes effect everywhere almost immediately.
+      reveals: Answers of 'straight away' or 'a few seconds' confirm the propagation misconception is
+        live. m03-l01 then needs its full TTL-countdown treatment rather than a recap, and the worked
+        timing scenario for m03-l01-o2 should be run as guided practice rather than left to independent
+        practice.
+    - id: dg4
+      prompt: 'True or false, with a reason: a given domain name always resolves to the same single IP
+        address, no matter who looks it up or when.'
+      probes: misconception
+      target: A domain name maps to exactly one fixed IP address, like a permanent alias.
+      reveals: A 'true' answer, or a 'false' justified only by 'the owner can edit it', shows the one-to-many
+        and per-lookup-variation model is missing. m02-l01 must then present multiple A records and CNAME
+        aliasing as the normal case rather than as a footnote, and outcome m02-l01-o2 will need worked
+        examples before m02-l01-o5's CNAME-chain analysis is reachable.
+    - id: dg5
+      prompt: A domain fails to resolve for one of your users. List every different thing that could be
+        wrong.
+      probes: misconception
+      target: If a domain fails to resolve, the problem must be with the domain's own server being down.
+      reveals: A list containing only 'their server is down' or 'the site is offline' shows failure is
+        being attributed to the endpoint rather than to any link in the chain. m03-l01 then needs the
+        failure-point enumeration taught explicitly against the m01 chain diagram, and the summative's
+        'healthy server, broken lookup' case should be previewed in guided practice.
+    - id: dg6
+      prompt: At a terminal, run a command that shows you the IP address currently associated with wikipedia.org,
+        and paste the command you used and its output.
+      probes: prerequisite
+      target: Comfortable using a terminal / command line
+      reveals: Failure to produce any command, or an inability to open a terminal at all, means the assumed
+        command-line comfort does not hold. m02-l01 would then have to budget part of its 30 minutes on
+        opening a shell and running a command with arguments, which the module's high cognitive-load rating
+        cannot absorb; the fix is a pre-course terminal primer rather than lesson time.
+    - id: dg7
+      prompt: 'Which of these is an IP address, and what does it identify: 203.0.113.9, example.com, or
+        8080? Say what the other two are.'
+      probes: prerequisite
+      target: What an IP address is and that it identifies a host on a network
+      reveals: Picking the wrong item, or being unable to say that an IP address identifies a host on
+        a network, means the prerequisite is not met. Every outcome in m02 assumes the learner can tell
+        an address apart from a name in dig output, so this must be taught in a short pre-lesson rather
+        than assumed, or the record-type material in m02-l01 will not land.
+formative:
+  - id: m01-l01-a1
+    assesses: m01-l01-o1
+    bloom: remember
+    kind: question
+    prompt: Here is a row of five empty boxes, labelled 1 (contacted first) to 5 (contacted last), for
+      a lookup of a name that is in nobody's cache. Write the name of the participant that belongs in
+      each box, and put a star next to the one that is running on your own machine.
+    success_criteria: 'Boxes read, in order: stub resolver, recursive resolver, root server, TLD server,
+      authoritative server. The star is on the stub resolver. All five names present; no participant used
+      twice.'
+  - id: m01-l01-a2
+    assesses: m01-l01-o2
+    bloom: understand
+    kind: question
+    prompt: 'A colleague says: ''A recursive resolver and an authoritative nameserver are both just DNS
+      servers doing the same job, they''re only owned by different people.'' In two or three sentences
+      of your own wording, say what each one does that the other never does.'
+    success_criteria: States that the recursive resolver asks questions on the client's behalf and keeps
+      following referrals until it has a final answer, and that the authoritative server answers only
+      for the zones it holds and never chases a referral on someone else's behalf. Wording is the learner's
+      own; a response reproducing the lesson's sentences verbatim does not count.
+  - id: m01-l01-a3
+    assesses: m01-l01-o3
+    bloom: analyze
+    kind: prediction
+    prompt: 'A laptop with completely empty caches looks up shop.example.co.uk. Write a numbered walkthrough
+      of the lookup: for each step, state who is asked and what comes back in the reply.'
+    success_criteria: At least four numbered steps in the correct order. The root reply is a referral
+      to the .uk nameservers, not an address; the .uk reply is a referral to the nameservers for example.co.uk,
+      not an address; the final address comes from the authoritative server for example.co.uk. Any walkthrough
+      in which a single server returns the address directly, or in which root is described as knowing
+      the address, fails.
+  - id: m01-l01-a4
+    assesses: m01-l01-o4
+    bloom: analyze
+    kind: comparison
+    prompt: |-
+      Two reports arrive about the same internal site.
+      Report A: the browser errors after about a second saying the site cannot be found; nothing is ever displayed. On the same laptop, opening the site by typing the server's IP address directly works fine.
+      Report B: the browser sits on 'connecting' for thirty seconds and then times out. On that laptop the name comes back with an address in under 20 ms.
+      Assign each report to a resolution failure or a connection failure, and quote the specific clue in each report that decides it.
+    success_criteria: Report A assigned to resolution, with the clue that the IP address works directly
+      so the name-to-address step is the broken one. Report B assigned to connection, with the clue that
+      an address was returned quickly so resolution already completed. Response states that resolution
+      finishes before any connection is attempted. Assigning both to the same category, or citing 'it
+      was slow' as the clue, fails.
+  - id: m02-l01-a1
+    assesses: m02-l01-o1
+    bloom: remember
+    kind: question
+    prompt: 'For each of these record types, write the kind of value it holds: A, AAAA, CNAME, MX, NS,
+      TXT.'
+    success_criteria: A = an IPv4 address; AAAA = an IPv6 address; CNAME = another domain name; MX = a
+      mail exchanger hostname with a priority number; NS = a nameserver for the zone; TXT = arbitrary
+      text. No more than one of the six wrong.
+  - id: m02-l01-a2
+    assesses: m02-l01-o2
+    bloom: understand
+    kind: question
+    prompt: |-
+      Two observations from one afternoon:
+      (i) Looking up www.bigsite.com returns three different addresses; running the same lookup a minute later returns the same three addresses but listed in a different order.
+      (ii) Looking up assets.bigsite.com returns no address at all — the answer is another domain name.
+      In your own words, account for each observation.
+    success_criteria: 'For (i): says one name can carry several A records, and that the order returned
+      can vary between lookups so different clients end up using different addresses (redundancy or load
+      spreading is an acceptable reason). For (ii): says the record is a CNAME, an alias pointing at another
+      name, and that this second name must itself be resolved before an address is obtained. Any answer
+      treating the name-to-address mapping as one fixed permanent value fails.'
+  - id: m02-l01-a3
+    assesses: m02-l01-o3
+    bloom: apply
+    kind: task
+    prompt: 'At a terminal, and using either dig or nslookup: first request only the MX records for wikipedia.org,
+      then request only the AAAA records for github.com. Paste the exact command you typed and the answer
+      section it returned, for each of the two.'
+    success_criteria: Two commands, each naming the domain and explicitly requesting the stated record
+      type (for example `dig wikipedia.org MX` or `nslookup -type=MX wikipedia.org`). Each pasted answer
+      section contains records of the requested type for the requested domain. A default lookup with no
+      type argument, or output for the wrong domain, fails.
+  - id: m02-l01-a4
+    assesses: m02-l01-o4
+    bloom: apply
+    kind: task
+    prompt: |-
+      For each of these three configuration jobs, name the record type you would create and say what kind of value you would put in it:
+      (a) make the bare domain newco.io serve the website running on a host whose IPv4 address you have been given;
+      (b) have mail addressed to @newco.io delivered by a hosted mail provider;
+      (c) prove to a certificate issuer that you control newco.io, when the issuer gives you a string to publish.
+    success_criteria: (a) A record, value is the host's IPv4 address; (b) MX record, value is the provider's
+      mail server hostname together with a priority number; (c) TXT record, value is the string supplied
+      by the issuer. All three types correct and each paired with the right kind of value.
+  - id: m02-l01-a5
+    assesses: m02-l01-o5
+    bloom: analyze
+    kind: comparison
+    prompt: |-
+      Two answer sections:
+      Output 1 (query: shop.example.com)
+        shop.example.com.   300  IN  CNAME  lb-77.hosting.net.
+        lb-77.hosting.net.   60  IN  A      198.51.100.9
+      Output 2 (query: www.example.org)
+        www.example.org.   3600  IN  A      203.0.113.5
+      For each output, state whether the name that was queried has an address record of its own, and say which name the address in the answer actually belongs to.
+    success_criteria: 'Identifies Output 1 as resolving through a CNAME: shop.example.com has no A record
+      of its own, and 198.51.100.9 belongs to lb-77.hosting.net. Identifies Output 2 as a direct A record:
+      www.example.org owns 203.0.113.5. Saying that 198.51.100.9 is shop.example.com''s address fails.'
+  - id: m03-l01-a1
+    assesses: m03-l01-o1
+    bloom: understand
+    kind: question
+    prompt: 'A record is published with a TTL of 3600, and its value is edited at 09:00. In your own words:
+      what is the number 3600 counting, from what moment does the count start for any one holder of a
+      copy, and which caching layers between the authoritative server and the browser window each hold
+      their own copy?'
+    success_criteria: Describes the TTL as the number of seconds a holder may keep and serve its copy
+      before fetching again. States that the countdown starts when that holder fetched the record, not
+      when the record was edited. Names the browser cache, the operating system (stub) cache and the recursive
+      resolver as three independent holders. An answer implying one shared timer, or a timer starting
+      at the edit, fails.
+  - id: m03-l01-a2
+    assesses: m03-l01-o2
+    bloom: apply
+    kind: prediction
+    prompt: A record with a 24-hour TTL is edited at 09:00 on Monday. Resolver A fetched the old value
+      at 08:55 on Monday. Resolver B fetched the old value at 02:00 on Monday. State the latest clock
+      time at which a user could still be served the old value, say which resolver would be serving it,
+      and explain why two users querying at 13:00 on Monday can get different answers.
+    success_criteria: Latest time given as 08:55 on Tuesday (24 hours after resolver A's fetch), attributed
+      to resolver A; resolver B's copy expires earlier, at 02:00 Tuesday. Explains that each cache's countdown
+      runs independently from its own fetch time, so at 13:00 both still hold the old value while a resolver
+      that fetched after 09:00 holds the new one. An answer of 'immediately' or 'as soon as the record
+      is saved' fails.
+  - id: m03-l01-a3
+    assesses: m03-l01-o3
+    bloom: analyze
+    kind: comparison
+    prompt: |-
+      Two dig outputs for the same name, taken seconds apart from two different machines. The record's published TTL is 3600.
+      Output X: flags include aa; answer line shows TTL 3600.
+      Output Y: flags do not include aa; answer line shows TTL 2384.
+      Say which output came from a cache and name both features that tell you. Then predict what the TTL field of that same output would read if the query were repeated ten seconds later.
+    success_criteria: Identifies Output Y as the cached answer. Names both the absence of the aa (authoritative
+      answer) flag and the TTL being below the published 3600 and counting down. Predicts approximately
+      2374, i.e. ten lower than before. Citing only one of the two features, or predicting the TTL is
+      unchanged or increases, is incomplete.
+  - id: m03-l01-a4
+    assesses: m03-l01-o4
+    bloom: analyze
+    kind: task
+    prompt: |-
+      Three lookups have failed. For each, name the point in the resolution chain that broke, and say what dig output you would expect to see.
+      (a) dig for portal.acme-supplies.com returns NXDOMAIN, although the record was created in the control panel yesterday and the web server is serving fine on its IP.
+      (b) dig +trace gets a referral from the TLD servers to ns1.acme-supplies.com, and then the query to that nameserver times out.
+      (c) Users reach an address that returns a connection-refused error; the company moved the site to a new host two hours ago and the old host has been decommissioned.
+      For at least one of the three, state explicitly why the target web server can be perfectly healthy while the lookup fails.
+    success_criteria: '(a) attributed to the authoritative zone not actually containing the name — the
+      record was not published or was added to a zone that is not the delegated one — so the name does
+      not exist as far as the chain is concerned. (b) attributed to a broken or unreachable delegation:
+      the referral target nameserver is down or unreachable, so the chain stops before an answer. (c)
+      attributed to a cache still serving the old address until its TTL expires. At least one case includes
+      a statement that the web server itself is healthy and the failure sits earlier in the chain, in
+      the records or the caches rather than at the endpoint. Attributing any of the three to ''the site
+      is down'' fails that case.'
+  - id: m03-l01-a5
+    assesses: m03-l01-o5
+    bloom: evaluate
+    kind: scenario
+    prompt: 'A ticket says: ''Our site is down.'' Digging in, some users can reach it and some cannot;
+      the ones who cannot are all in one office. Your teammate wants to restart the web server immediately.
+      Recommend the next diagnostic step you would take instead, name the alternative you are choosing
+      over, and state what your step would rule in or out.'
+    success_criteria: 'Recommends one concrete step (for example querying the authoritative nameservers
+      directly with dig and comparing against what the affected office''s resolver returns, or checking
+      the TTL and value the office''s resolver is serving). Explicitly names the rejected alternative
+      — restarting the web server, or another named option. States what the chosen step settles: e.g.
+      that a difference between the authoritative answer and the resolver''s answer points at a stale
+      cache, while identical answers exonerate DNS and move the search to the connection. The mark is
+      on the reasoning against the stated constraint that only some users are affected, not on which specific
+      step was chosen; a recommendation with no rejected alternative or no rule-in/rule-out statement
+      fails.'
+checkpoints:
+  - id: cp-m01
+    after: m01
+    assesses:
+      - m01-l01-o1
+      - m01-l01-o2
+      - m01-l01-o3
+      - m01-l01-o4
+    prompt: |-
+      A user reports that intranet.finance.example.org 'will not load'. Their laptop has just been rebooted, so nothing is cached anywhere.
+      (a) Write the numbered chain of participants that would be contacted for this name, saying for each step what the reply contains.
+      (b) Your colleague says the page not loading proves the web server is down. Using your chain, name one place the failure could sit that is a resolution failure and one that is a connection failure, and for each say which participant or step is implicated.
+      (c) State the single piece of information you would ask the user for that would tell you which of the two you are dealing with, and say why it decides it.
+    success_criteria: (a) Chain runs stub resolver, recursive resolver, root, TLD (.org), authoritative
+      for example.org, in that order, with root and TLD replies described as referrals to the next level
+      rather than as addresses, and the address coming from the authoritative server. (b) One named resolution-side
+      failure tied to a specific participant (for example the authoritative server for example.org unreachable,
+      or no record for the name in that zone) and one named connection-side failure occurring after an
+      address has been obtained. The explanation attributes referral-chasing to the recursive resolver
+      and zone-only answering to the authoritative server. (c) Asks whether an address came back at all
+      (for example the output of a dig or nslookup for the name), and states that resolution completes
+      before any connection is attempted, so an address returned means the failure is after resolution.
+  - id: cp-m02
+    after: m02
+    assesses:
+      - m02-l01-o1
+      - m02-l01-o2
+      - m02-l01-o3
+      - m02-l01-o4
+      - m02-l01-o5
+    prompt: |-
+      You are setting up the domain newco.io. The web host has given you a hostname, app-31.hostplatform.net, rather than an IP address; mail is to be handled by a hosted provider; and a certificate issuer has given you a verification string to publish.
+      (a) Name the record type you would create for each of the three jobs and the kind of value each would hold.
+      (b) At a terminal, pick any live domain and run a command that requests one of those three record types for it. Paste the command and the answer section.
+      (c) Later, a colleague queries shop.newco.io and gets:
+          shop.newco.io.   300  IN  CNAME  app-31.hostplatform.net.
+          app-31.hostplatform.net.  60  IN  A  198.51.100.9
+      They say 'so shop.newco.io's address is 198.51.100.9'. Say what is wrong with that sentence, and explain why the address they see today might not be the address they see next week.
+    success_criteria: '(a) Correct type and value kind for all three: an alias record (CNAME) holding
+      another domain name for the web host, MX holding a mail server hostname with a priority, TXT holding
+      the issuer''s string. (b) A command explicitly requesting a named record type for a named domain,
+      with a matching answer section pasted. (c) States that shop.newco.io has no A record of its own
+      and that 198.51.100.9 belongs to app-31.hostplatform.net, and explains that the target name can
+      carry several addresses or have its addresses changed by the platform, so the mapping is not a fixed
+      permanent one.'
+  - id: cp-m03
+    after: m03
+    assesses:
+      - m03-l01-o1
+      - m03-l01-o2
+      - m03-l01-o3
+      - m03-l01-o4
+      - m03-l01-o5
+    prompt: |-
+      At 14:00 you repoint status.newco.io from its old host to a new one. The record's TTL is 7200. At 15:30 support says some users see the new page and some still see the old one, and one user reports the page failing to load entirely.
+      (a) Explain why the two groups of users see different pages at the same moment, and state the latest time the old address could still be served to anyone.
+      (b) You run dig twice, once against your usual resolver and once against the domain's authoritative nameserver. Describe the two differences you would look for in the outputs that tell you which answer came from a cache.
+      (c) For the user whose page fails to load entirely, name two different points in the chain that could be responsible, one of which leaves the new web server perfectly healthy.
+      (d) Recommend which of (b) or (c) you would do first, name what you are choosing not to do, and say what your choice rules in or out.
+    success_criteria: (a) Attributes the split to independently expiring caches whose countdowns started
+      when each holder fetched the record, not at 14:00; latest possible time for the old value is 2 hours
+      after the last pre-change fetch, i.e. up to 16:00 (accepts any answer that reasons from fetch time
+      plus 7200 seconds). (b) Names the absence of the aa flag and a TTL below the published 7200 that
+      decreases on repeat as the two cache indicators. (c) Two distinct points named, for example a stale
+      cached address pointing at the decommissioned old host, and an unreachable or misconfigured authoritative
+      nameserver or missing record; at least one is stated to occur while the new web server is healthy.
+      (d) A stated order with a named rejected alternative and a statement of what the chosen step settles.
+      The mark is on the reasoning, not on which of the two is chosen first.
+summative:
+  id: sm
+  assesses:
+    - m01-l01-o1
+    - m01-l01-o3
+    - m01-l01-o4
+    - m02-l01-o3
+    - m02-l01-o4
+    - m02-l01-o5
+    - m03-l01-o2
+    - m03-l01-o4
+    - m03-l01-o5
+  prompt: |-
+    You have taken over DNS for the domain orders.westfield-logistics.com. Work through the following as one written report, using a terminal where the task asks for one.
+
+    1. Yesterday the domain was moved to a new web platform. The platform gave you the hostname edge-14.platformcdn.net instead of an IP address, and separately you must publish a verification string for a certificate issuer. Name the record type for each of those two jobs and the kind of value each holds.
+
+    2. Using dig or nslookup at a terminal, query any live domain of your choice for one specific record type. Paste the command and the answer section, and say which name in that answer owns the value returned.
+
+    3. A ticket arrives: 'orders.westfield-logistics.com is down.' Users in Manchester see the new site; users in Leeds see the old one; one user in Leeds gets an error page saying the site cannot be found at all, and never sees any content. Nobody has restarted anything.
+       (a) Write the chain of participants a fresh lookup for this name would contact, in order, and say what the root and TLD replies contain.
+       (b) The record was changed at 11:00 yesterday with a TTL of 86400, and the Leeds resolver last fetched the old value at 10:40 yesterday. State the latest moment the Leeds users could still be served the old address, and explain to a non-technical manager why Manchester and Leeds disagree.
+       (c) For the Leeds user who sees 'site cannot be found', say whether that symptom is a resolution failure or a connection failure and name the clue that decides it. Then name two different points in the chain that could produce it, at least one of which leaves the web server itself healthy.
+       (d) Your teammate wants to restart the web platform. Recommend a different next step, name the alternative you are rejecting, and state what your step would rule in or out.
+  success_criteria: |-
+    1. CNAME (alias) holding another domain name, and TXT holding the issuer's string. Both types and both value kinds correct.
+    2. A command that explicitly requests a named record type for a named domain, with the matching answer section pasted, and a correct statement of which name owns the returned value (for a CNAME chain, the target name, not the queried name).
+    3(a). Order given as stub resolver, recursive resolver, root, TLD (.com), authoritative for westfield-logistics.com; root and TLD replies described as referrals to the next level, not as addresses.
+    3(b). Latest moment given as 24 hours after the Leeds resolver's 10:40 fetch, i.e. 10:40 today, reasoned from fetch time plus TTL rather than from the 11:00 edit. The manager-facing explanation says each region's resolver holds its own copy with its own independently running countdown. 'It should have been instant' fails.
+    3(c). Assigned to resolution, with the clue that no address is ever obtained and no content is reached, plus the statement that resolution completes before any connection is attempted. Two distinct chain points named (for example a missing or unpublished record in the authoritative zone, a broken delegation or unreachable authoritative nameserver, a resolver-side failure), with at least one accompanied by a statement that the web server can be healthy while this occurs.
+    3(d). One concrete recommended step (for example querying the authoritative nameservers directly and comparing with the Leeds resolver's answer), the rejected alternative named explicitly, and a statement of what the step rules in or out. The mark here is on the justification against the stated evidence that only some regions are affected, not on which step is chosen.
+    Overall: a report that attributes any part of the incident solely to 'the server is down' does not pass.

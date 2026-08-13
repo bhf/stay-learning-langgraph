@@ -1,0 +1,107 @@
+schema_version: 1
+lessons:
+  - id: m01-l01
+    outcomes:
+      - id: m01-l01-o1
+        statement: Name the participants in a full DNS lookup and the order in which they are contacted
+        bloom: remember
+        evidence: Given a blank sequence of boxes labelled only 'first' to 'last', the learner writes
+          stub resolver, recursive resolver, root server, TLD server and authoritative server in contact
+          order, and labels which one is running on their own machine.
+      - id: m01-l01-o2
+        statement: Describe what a recursive resolver does that an authoritative server does not
+        bloom: understand
+        evidence: In two or three sentences of the learner's own wording, they state that the recursive
+          resolver asks questions on the client's behalf and keeps chasing referrals, while an authoritative
+          server answers only for the zones it holds and never chases anything on someone else's behalf.
+          Copying the lesson's phrasing does not count.
+      - id: m01-l01-o3
+        statement: Trace a lookup for an unseen domain such as shop.example.co.uk, stating who is asked
+          at each step and what each reply contains
+        bloom: analyze
+        evidence: The learner produces a numbered walkthrough for a domain not used in the lesson, showing
+          that the root reply is a referral to the .uk nameservers rather than an address, that each level
+          returns only a pointer to the next, and that the final address comes from the authoritative
+          server. A walkthrough in which any single server returns the address directly fails.
+      - id: m01-l01-o4
+        statement: Distinguish a DNS resolution failure from a connection failure in two described symptom
+          reports
+        bloom: analyze
+        evidence: Given two short scenarios — one where the name never resolves to an address, one where
+          an address is returned quickly but the connection to it hangs — the learner assigns each to
+          resolution or connection and points to the specific clue that decides it, stating that resolution
+          finishes before any connection is attempted.
+  - id: m02-l01
+    outcomes:
+      - id: m02-l01-o1
+        statement: State what each of the A, AAAA, CNAME, MX, NS and TXT record types holds
+        bloom: remember
+        evidence: Given the six record type names, the learner writes the kind of value each one carries
+          (IPv4 address, IPv6 address, another domain name, a mail exchanger with priority, a nameserver
+          for the zone, arbitrary text) with no more than one error.
+      - id: m02-l01-o2
+        statement: Explain why one domain name can return several different addresses, or a name instead
+          of an address
+        bloom: understand
+        evidence: In the learner's own words, they account for a lookup returning three A records and
+          for a second lookup of the same name returning them in a different order, and separately explain
+          what it means when the answer is a CNAME pointing at another name. An explanation that treats
+          the name-to-IP mapping as one fixed permanent value fails.
+      - id: m02-l01-o3
+        statement: Execute dig or nslookup to request a specified record type for a given domain
+        bloom: apply
+        evidence: At a terminal, and for a domain and record type named by the assessor rather than used
+          in the lesson, the learner types a command that returns that record type and pastes the resulting
+          answer section.
+      - id: m02-l01-o4
+        statement: Select the record type needed for a stated service-configuration task
+        bloom: apply
+        evidence: Given three unseen scenarios — pointing a bare domain at a new web host, routing mail
+          for the domain to a hosted mail provider, proving domain ownership to a certificate issuer —
+          the learner names the record type each requires and the kind of value it would hold.
+      - id: m02-l01-o5
+        statement: Differentiate a dig answer that resolves through a CNAME chain from one that returns
+          an A record directly
+        bloom: analyze
+        evidence: Given two dig outputs, the learner identifies which contains a CNAME followed by an
+          A record for the target name, states which name the final address actually belongs to, and points
+          out that the queried name has no A record of its own.
+  - id: m03-l01
+    outcomes:
+      - id: m03-l01-o1
+        statement: Explain how the TTL on a record controls how long each caching layer keeps it
+        bloom: understand
+        evidence: In the learner's own words, they describe TTL as a countdown attached to a record and
+          name the browser cache, the OS cache and the recursive resolver as three independent holders
+          of a copy, stating that each one's countdown started when it fetched the record rather than
+          when the record was edited.
+      - id: m03-l01-o2
+        statement: Predict when an edited record will be visible to every client, given a TTL and the
+          caches holding the old value
+        bloom: apply
+        evidence: Given an unseen scenario (for example a record edited at 09:00 with a 24-hour TTL, with
+          one resolver having cached the old value at 08:55 and another at 02:00), the learner states
+          the latest time the old value could still be served and why, and explains why some users see
+          the new value while others do not. Answering 'immediately' or 'as soon as the record is saved'
+          fails.
+      - id: m03-l01-o3
+        statement: Distinguish a cached answer from an authoritative answer in dig output
+        bloom: analyze
+        evidence: Given two dig outputs for the same name, the learner identifies which came from a cache
+          using the decreasing TTL value and the absence of the authoritative-answer flag, and predicts
+          what the TTL field will show if the same query is repeated ten seconds later.
+      - id: m03-l01-o4
+        statement: Diagnose which link in the resolution chain a failed lookup broke at, using dig output
+        bloom: analyze
+        evidence: Given three unseen failure cases — NXDOMAIN for a name that should exist, a referral
+          to a nameserver that times out, and a stale cached address for a host that has moved — the learner
+          names the point in the chain that failed in each, and states for at least one case why the target
+          web server can be perfectly healthy while the lookup fails.
+      - id: m03-l01-o5
+        statement: Recommend the next diagnostic step for a reported 'the site is down' ticket and defend
+          it against one alternative
+        bloom: evaluate
+        evidence: Given a ticket saying a site is unreachable for some users but not others, the learner
+          recommends a specific action (for example querying the authoritative nameservers directly with
+          dig rather than restarting the web server), names the alternative it was chosen over, and states
+          what the recommended step would rule in or out.

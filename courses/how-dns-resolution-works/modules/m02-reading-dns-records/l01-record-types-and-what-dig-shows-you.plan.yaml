@@ -1,0 +1,222 @@
+schema_version: 1
+lesson:
+  id: m02-l01
+  title: Record Types and What dig Shows You
+  outcomes:
+    - m02-l01-o1
+    - m02-l01-o2
+    - m02-l01-o3
+    - m02-l01-o4
+    - m02-l01-o5
+  estimated_minutes: 30
+  terminology_introduced:
+    - resource record
+    - record type
+    - A record
+    - AAAA record
+    - CNAME record
+    - MX record
+    - NS record
+    - TXT record
+    - record set
+    - round-robin DNS
+    - answer section
+    - dig
+  references_previous:
+    - m01-l01
+  continuity:
+    example_domain: DNS for the retailer orbitfoods.com carried over from m01 — its web host, its hosted
+      mail provider, a CDN subdomain assets.orbitfoods.com, and a certificate issuer asking for a published
+      string — read as dig output on paper, with live dig runs against real public domains (wikipedia.org,
+      github.com, example.com) whenever the learner must actually get output back
+    assumed_familiar:
+      - 'That a lookup walks a hierarchy: stub resolver to recursive resolver to root server to TLD server
+        to authoritative nameserver'
+      - That the authoritative nameserver for a zone is the thing that finally holds the answer
+      - That referral and delegation are how one level points at the next
+      - That name resolution finishes before any connection to the server is attempted
+      - What an IP address is and that it identifies a host
+      - Running commands at a terminal and reading their output
+      - The client-server request/response model and basic HTTP
+sections:
+  - type: introduction
+    intent: Re-enter the course at the point m01 stopped — the authoritative nameserver was about to hand
+      something back — and name that something as this lesson's subject
+    covers_outcomes: []
+    estimated_minutes: 1
+    notes_for_writer: 'Cite m01-l01 by title ("From Typed Name to IP Address: Following One Query") and
+      by id. One move only: m01 followed the query out to the authoritative nameserver and stopped at
+      the moment of the answer; this lesson opens the answer up. State that by the end the learner will
+      be running the tool themselves, not reading about it. Do not re-explain the hierarchy — the learner
+      has it.'
+  - type: motivation
+    intent: Break the one-name-one-address assumption before any record type is named, so the record-set
+      model has somewhere to land
+    covers_outcomes:
+      - m02-l01-o2
+    estimated_minutes: 2
+    notes_for_writer: 'Surface the misconception named for this lesson in the audience file — that a domain
+      name maps to exactly one fixed IP address, like a permanent alias — by presenting it as the reasonable
+      belief it is, then puncturing it with two observations the learner cannot explain yet: the same
+      lookup returning three addresses, and a lookup returning a name instead of an address. Do not resolve
+      either observation here; both are paid off in theory and in the contrasting example. This is also
+      where you promise the practical payoff the learner came for: choosing the right record when configuring
+      a deployment.'
+  - type: theory
+    intent: Install the record-set model — a name owns a set of records of different types, and a query
+      asks for one type — and attach the six type names to the kind of value each carries
+    covers_outcomes:
+      - m02-l01-o1
+      - m02-l01-o2
+      - m02-l01-o4
+    estimated_minutes: 5
+    notes_for_writer: 'Order matters: model first, then the six names. Define resource record and record
+      type, then record set, then give the six types in a table with exactly two columns — type and the
+      kind of value it holds (IPv4 address; IPv6 address; another domain name; a mail exchanger hostname
+      with a priority number; a nameserver for the zone; arbitrary text). That table is what a1 and a4
+      are scored against, so the value column must use those words. Say for each type who consumes it
+      — browsers and clients read A and AAAA, sending mail servers read MX, resolvers read NS, verifying
+      third parties read TXT — because o4 is really a question about which software does the querying.
+      Then account for the multiple-addresses observation: several A records in one set, and the ordering
+      varying between lookups so different clients pick different addresses; name round-robin DNS here.
+      Then the alias case: a CNAME record holds a name, not an address, so the answer is an instruction
+      to look again. Keep the CNAME treatment to the model only — reading it belongs to the next section.
+      NS overlaps m01''s delegation: reference it as the record that carries the delegation the learner
+      already followed, do not redefine delegation. Say nothing about TTL or caching yet.'
+    diagram:
+      kind: flowchart
+      shows: One name owns records of several types at once, and a query picks which type comes back rather
+        than asking for the name's single address
+  - type: theory
+    intent: Give the learner the command shape and the anatomy of an answer line, so dig output stops
+      being a wall of text and a CNAME chain becomes visibly two records
+    covers_outcomes:
+      - m02-l01-o3
+      - m02-l01-o5
+    estimated_minutes: 4
+    notes_for_writer: 'Introduce dig as a term and give the command shape as domain-then-type (`dig wikipedia.org
+      MX`) with the nslookup equivalent (`nslookup -type=MX wikipedia.org`) beside it, since a3 accepts
+      either and Windows learners may only have nslookup. Name the answer section as the only part of
+      the output this lesson cares about, and say what to ignore for now (header, flags, question, statistics).
+      Break one answer line into its columns left to right: owner name, the number, class IN, type, value.
+      For the number, say only that it is seconds this record may be cached and that m03 takes it up —
+      do not develop it. Then the analytic point for o5: when the first answer line is a CNAME, the address
+      on the following line is owned by the target name, and the queried name has no address record of
+      its own; the resolver had to ask a second question to produce it. Mention that +short exists and
+      hides exactly the columns just taught, so it is for later.'
+    diagram:
+      kind: flowchart
+      shows: An answer opening with a CNAME leaves the queried name with no address of its own, so the
+        address that comes back belongs to the target name after a second lookup
+  - type: example
+    intent: 'Show a real command being run and read end to end, then draw the two boundaries the outcomes
+      turn on: alias versus direct address, and right value in the wrong record type'
+    covers_outcomes:
+      - m02-l01-o2
+      - m02-l01-o3
+      - m02-l01-o4
+      - m02-l01-o5
+    estimated_minutes: 5
+    notes_for_writer: 'Lead with the worked run and give the reason for each step, not just the keystrokes
+      — especially why the type argument goes after the domain and why the answer section is the only
+      part read. Use a real domain for the worked example so the learner can reproduce it; use the orbitfoods
+      scenario for the two paper examples. Keep the contrasting pair strictly one-dimensional: same tool,
+      same output format, same field order, differing only in whether the queried name owns an address.
+      Reuse the shape of a5 without reusing its names. The non-example is the one that stops learners
+      answering a4(b) with "point it at the provider''s IP". No diagram here — the CNAME picture was already
+      spent in the previous section.'
+    examples:
+      - id: m02-l01-e1
+        kind: worked
+        title: Asking wikipedia.org for only its MX records
+        demonstrates: That the answer section has to be located and read column by column before it says
+          anything, which the type table alone never shows
+        covers_outcomes:
+          - m02-l01-o3
+          - m02-l01-o1
+        steps:
+          - 'Type the domain then the type: dig wikipedia.org MX'
+          - Ignore header, flags and question; find ANSWER SECTION
+          - 'Read one line left to right: owner, number, IN, type, value'
+          - Split the MX value into priority number and mail host name
+          - Re-run as nslookup -type=MX wikipedia.org and match the values
+      - id: m02-l01-e2
+        kind: contrasting
+        title: Two answers for two orbitfoods names
+        demonstrates: Which name the returned address actually belongs to, a question the output makes
+          invisible until two answers sit side by side
+        covers_outcomes:
+          - m02-l01-o5
+          - m02-l01-o2
+        cases:
+          - 'assets.orbitfoods.com: CNAME line, then an A line owned by the CDN host'
+          - 'www.orbitfoods.com: one A line owned by the queried name itself'
+        varies: Whether the queried name owns an address record or only an alias to another name
+      - id: m02-l01-e3
+        kind: non_example
+        title: An A record holding the mail provider's server address
+        demonstrates: That record type is chosen by which type the consuming software queries, not by
+          whether the value looks like the right destination
+        covers_outcomes:
+          - m02-l01-o4
+          - m02-l01-o1
+        why_not: Sending mail servers query MX and never A, and an A record carries no priority field,
+          so nothing is delivered even though the address is correct
+  - type: guided_practice
+    intent: Get the tool under the learner's fingers on live domains, with a prediction demanded before
+      every run so the record-set model is retrieved rather than reread
+    covers_outcomes:
+      - m02-l01-o1
+      - m02-l01-o2
+      - m02-l01-o3
+    estimated_minutes: 6
+    notes_for_writer: 'Structure as predict, run, compare, three times, on real domains only — a fictional
+      name returns nothing and the learner will blame their typing. Sequence: (1) request A for a name
+      that has several addresses, then run it twice more and have them watch the ordering, naming round-robin
+      DNS as what they just saw; (2) request AAAA for a domain that has one and for a domain that does
+      not, so an empty answer section is met here rather than during assessment; (3) request NS for a
+      well-known domain and connect it back to the delegation they followed in m01-l01. Give the nslookup
+      form alongside each dig form. State explicitly that an empty answer section is not an error. Withhold
+      anything about why a record might disappear or lag — that is m03. End by asking them to say, without
+      looking back, what value each of the six types holds; that is the a1 rehearsal.'
+  - type: independent_practice
+    intent: Have the learner produce the two kinds of evidence the assessment asks for — a record type
+      chosen for a stated job, and a CNAME chain told apart from a direct answer — with no scaffolding
+      in front of them
+    covers_outcomes:
+      - m02-l01-o4
+      - m02-l01-o5
+    estimated_minutes: 4
+    notes_for_writer: 'Two tasks, no worked support. First: three configuration jobs stated in the orbitfoods
+      setting, each needing a type and the kind of value it would hold — put the bare domain onto a new
+      web host, hand mail off to a hosted provider, publish a string a certificate issuer supplied. Keep
+      the a4 shapes but change the surface, so use orbitfoods rather than newco.io. Second: hand them
+      two unseen answer sections, one resolving through an alias and one direct, and ask three things
+      of each — does the queried name own an address record, which name does the address belong to, how
+      many questions did the resolver have to ask. Do not print answers inline; put them after a clear
+      break so the learner has to commit first.'
+  - type: reflection
+    intent: Make the learner state the corrected mapping in their own words, since the assessment scores
+      the wording and not the recognition
+    covers_outcomes:
+      - m02-l01-o2
+    estimated_minutes: 1
+    notes_for_writer: 'One prompt: rewrite the belief from the motivation section — one name, one fixed
+      address — as a sentence that survives everything just seen. Tell them a passing version has to allow
+      for several addresses, for the order changing between lookups, and for the answer being a name.
+      No new content.'
+  - type: summary
+    intent: 'Leave the learner with the two things they now hold: the type table and the reading procedure'
+    covers_outcomes: []
+    estimated_minutes: 1
+    notes_for_writer: Compress to the six type-value pairings and the three-step reading habit (name the
+      type in the command, find the answer section, check which name owns the value). No new terms, no
+      new domains.
+  - type: next_lesson
+    intent: Hand the deferred number column forward as the opening question of the next module
+    covers_outcomes: []
+    estimated_minutes: 1
+    notes_for_writer: 'Point at the column deliberately left alone in theory: every record came back with
+      a number of seconds attached. Pose it as the question m03 answers — who keeps the record for those
+      seconds, and what that means for how long a changed record takes to be seen everywhere. Name no
+      m03 terminology.'

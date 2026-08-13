@@ -1,0 +1,46 @@
+schema_version: 1
+lesson: m03-l01
+terms:
+  - term: authoritative answer flag (aa)
+    definition: A flag in dig's flags line that appears only when the answering server holds the zone
+      itself rather than a cached copy of it.
+    aliases:
+      - aa
+      - aa flag
+  - term: broken delegation
+    definition: A referral that points to a nameserver which does not reply, leaving the lookup with no
+      way to reach the next level of the chain.
+    aliases: []
+  - term: cache expiry
+    definition: The moment a cached record's TTL countdown reaches zero and that copy can no longer be
+      served.
+    aliases: []
+  - term: cache layer
+    definition: One of the distinct holders along a lookup's path, such as a browser, an operating system,
+      or a recursive resolver, each keeping its own DNS cache.
+    aliases: []
+  - term: dig +trace
+    definition: A form of the dig command that performs the resolution walk itself, printing each referral
+      from root server to authoritative nameserver instead of leaving that walk to the resolver.
+    aliases: []
+  - term: DNS cache
+    definition: A store of previously fetched DNS answers that a cache layer keeps so it can answer future
+      queries without fetching again.
+    aliases: []
+  - term: NXDOMAIN
+    definition: The status an authoritative nameserver returns when the zone it holds genuinely contains
+      no record for the requested name.
+    aliases: []
+  - term: propagation delay
+    definition: The gap between editing a record and the point when every cache holding the old value
+      has reached cache expiry.
+    aliases: []
+  - term: stale answer
+    definition: A cached record that was correct when fetched but is no longer true, and is still being
+      served because its TTL has not yet expired.
+    aliases: []
+  - term: TTL
+    definition: The number of seconds a holder of a DNS record's copy may keep and serve it before fetching
+      it again.
+    aliases:
+      - time to live

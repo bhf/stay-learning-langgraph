@@ -1,0 +1,40 @@
+schema_version: 1
+lesson: m01-l01
+terms:
+  - term: authoritative nameserver
+    definition: The nameserver that holds the actual records for its zone and returns an address directly,
+      rather than a referral.
+    aliases:
+      - authoritative server
+  - term: delegation
+    definition: The arrangement by which one zone formally hands off responsibility for a portion of the
+      namespace to another server.
+    aliases: []
+  - term: name resolution
+    definition: The step in which a name such as a hostname is turned into the address a computer needs
+      to open a connection.
+    aliases: []
+  - term: recursive resolver
+    definition: The resolver that asks questions on a client's behalf and keeps chasing referrals until
+      it has an address.
+    aliases: []
+  - term: referral
+    definition: A reply from a server that does not hold the requested zone, pointing the recursive resolver
+      to the next server to ask.
+    aliases: []
+  - term: root server
+    definition: The top-level server in the delegation chain, which does not hold answers for specific
+      domains but points to the correct TLD server.
+    aliases: []
+  - term: stub resolver
+    definition: The resolver running on the learner's own machine that hands a name to a recursive resolver
+      and returns the final answer.
+    aliases: []
+  - term: TLD server
+    definition: The server that holds the delegation for one top-level domain, such as .com or .uk, and
+      points to the authoritative nameserver for a specific name within it.
+    aliases:
+      - top-level domain server
+  - term: zone
+    definition: The slice of the DNS namespace that a given server actually holds records for.
+    aliases: []

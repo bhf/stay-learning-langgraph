@@ -1,0 +1,54 @@
+schema_version: 1
+
+course:
+  slug: how-dns-resolution-works
+  title: how DNS resolution works
+  language: en
+  status: authored
+  created: 2026-08-13
+  updated: 2026-08-13
+
+artefacts:
+  audience: { path: audience.yaml, status: current }
+  curriculum: { path: curriculum.yaml, status: current }
+  outcomes: { path: outcomes.yaml, status: current }
+  assessment: { path: assessment.yaml, status: current }
+  project: { path: project.yaml, status: current }
+  glossary: { path: glossary.yaml, status: stale }
+
+modules:
+  - id: m01
+    slug: who-answers-a-dns-query
+    title: Who Answers a DNS Query
+    lessons:
+      - id: m01-l01
+        slug: from-typed-name-to-ip-address-following-one-query
+        title: 'From Typed Name to IP Address: Following One Query'
+        plan: { path: modules/m01-who-answers-a-dns-query/l01-from-typed-name-to-ip-address-following-one-query.plan.yaml, status: current }
+        content: { path: modules/m01-who-answers-a-dns-query/l01-from-typed-name-to-ip-address-following-one-query.md, status: current }
+        exercises: { path: modules/m01-who-answers-a-dns-query/l01-from-typed-name-to-ip-address-following-one-query.exercises.yaml, status: current }
+        quiz: { path: modules/m01-who-answers-a-dns-query/l01-from-typed-name-to-ip-address-following-one-query.quiz.yaml, status: current }
+
+  - id: m02
+    slug: reading-dns-records
+    title: Reading DNS Records
+    lessons:
+      - id: m02-l01
+        slug: record-types-and-what-dig-shows-you
+        title: Record Types and What dig Shows You
+        plan: { path: modules/m02-reading-dns-records/l01-record-types-and-what-dig-shows-you.plan.yaml, status: current }
+        content: { path: modules/m02-reading-dns-records/l01-record-types-and-what-dig-shows-you.md, status: current }
+        exercises: { path: modules/m02-reading-dns-records/l01-record-types-and-what-dig-shows-you.exercises.yaml, status: current }
+        quiz: { path: modules/m02-reading-dns-records/l01-record-types-and-what-dig-shows-you.quiz.yaml, status: current }
+
+  - id: m03
+    slug: caching-ttl-and-where-lookups-break
+    title: Caching, TTL and Where Lookups Break
+    lessons:
+      - id: m03-l01
+        slug: why-changes-take-time-and-why-lookups-fail
+        title: Why Changes Take Time and Why Lookups Fail
+        plan: { path: modules/m03-caching-ttl-and-where-lookups-break/l01-why-changes-take-time-and-why-lookups-fail.plan.yaml, status: current }
+        content: { path: modules/m03-caching-ttl-and-where-lookups-break/l01-why-changes-take-time-and-why-lookups-fail.md, status: current }
+        exercises: { path: modules/m03-caching-ttl-and-where-lookups-break/l01-why-changes-take-time-and-why-lookups-fail.exercises.yaml, status: current }
+        quiz: { path: modules/m03-caching-ttl-and-where-lookups-break/l01-why-changes-take-time-and-why-lookups-fail.quiz.yaml, status: current }

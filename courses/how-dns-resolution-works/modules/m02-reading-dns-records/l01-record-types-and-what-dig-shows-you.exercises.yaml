@@ -1,0 +1,96 @@
+schema_version: 1
+lesson: m02-l01
+exercises:
+  - id: m02-l01-x1
+    exercises: m02-l01-o3
+    kind: hands_on
+    estimated_minutes: 10
+    setup: A terminal with dig or nslookup installed and a working internet connection. No lesson notes
+      open.
+    task: Determine whether npmjs.com publishes any IPv6 addresses, and separately identify which nameservers
+      are authoritative for the cloudflare.com zone. For each, produce the exact command you typed and
+      the full answer section it returned.
+    hints:
+      - The record type goes after the domain name in dig's argument order, not before it.
+      - An empty answer section is not an error — if npmjs.com has no AAAA record, that empty result is
+        itself the finding, provided you asked for the right domain and type.
+      - nslookup takes the type as -type=<TYPE> placed before the domain name, if dig isn't available.
+    solution: |-
+      dig npmjs.com AAAA
+      ;; ANSWER SECTION:
+      (either one or more AAAA lines owned by npmjs.com, or no lines at all — both are valid outcomes to report)
+
+      dig cloudflare.com NS
+      ;; ANSWER SECTION:
+      cloudflare.com.  86400  IN  NS  <nameserver-1>.
+      cloudflare.com.  86400  IN  NS  <nameserver-2>.
+      (the exact nameserver hostnames will vary; what matters is that they are NS records owned by cloudflare.com)
+
+      Equivalent nslookup commands: nslookup -type=AAAA npmjs.com and nslookup -type=NS cloudflare.com.
+    success_criteria: Two commands are shown, each explicitly naming the record type using either `dig
+      <domain> <type>` or `nslookup -type=<type> <domain>`. The pasted answer section for the first command
+      contains only AAAA records (or is explicitly reported as empty) for npmjs.com; the second contains
+      only NS records owned by cloudflare.com. A default lookup with no type argument, or an answer section
+      for the wrong domain, does not satisfy the task.
+  - id: m02-l01-x2
+    exercises: m02-l01-o4
+    kind: design
+    estimated_minutes: 9
+    setup: A written scenario for the fictional company Vantage Supply, whose domain is vantagesupply.com.
+      No lesson notes open.
+    task: 'Vantage Supply has four configuration jobs. For each, name the record type you would create
+      and state the kind of value it would hold: (a) make the bare domain vantagesupply.com serve the
+      marketing site running on a host at IPv4 address 203.0.113.44; (b) point the new subdomain images.vantagesupply.com
+      at a CDN provider that has given you only a hostname, edge.cdnprovider.net, to point at, not an
+      IP address; (c) have customer emails to @vantagesupply.com delivered by a hosted email provider
+      that supplied a mail server hostname and a priority number; (d) publish a string that a new marketing
+      tool needs in order to verify Vantage Supply controls the domain.'
+    hints:
+      - For each job, look at what you were actually handed — a number, a hostname, or a string — before
+        choosing the type; the type has to hold that kind of value.
+      - One of the four jobs hands you a hostname rather than an IP address, even though the job sounds
+        like 'point the domain at something' the same way job (a) does.
+      - The record type used for mail carries an extra field alongside the hostname; check which type
+        in the six has room for it.
+    solution: |-
+      (a) A record, value 203.0.113.44 — an IPv4 address.
+      (b) CNAME record, value edge.cdnprovider.net — another domain name, not an IP address, because that's what the CDN provider gave.
+      (c) MX record, value is the provider's mail server hostname together with a priority number.
+      (d) TXT record, value is the literal string the marketing tool supplied.
+    success_criteria: All four jobs are matched to a record type from {A, CNAME, MX, TXT} as above, each
+      paired with the correct kind of value (IPv4 address; another domain name; a mail hostname with a
+      priority number; a literal string). Naming a type without stating what value it would hold, or putting
+      an IP address into job (b) because the job 'sounds like' job (a), does not satisfy the task.
+  - id: m02-l01-x3
+    exercises: m02-l01-o5
+    kind: analysis
+    estimated_minutes: 6
+    setup: |-
+      Two dig answer sections, reproduced below, for domains not used anywhere else in the lesson:
+
+      Output A (query: cdn.northfield.io)
+      cdn.northfield.io.      600  IN  CNAME  d1a2b3.cloudedge.net.
+      d1a2b3.cloudedge.net.    60  IN  A      192.0.2.201
+
+      Output B (query: api.northfield.io)
+      api.northfield.io.     3600  IN  A      192.0.2.55
+
+      No lesson notes open.
+    task: For each output, establish whether the queried name owns an address record of its own, name
+      which domain the returned IPv4 address actually belongs to, and state how many DNS questions the
+      resolver had to send to produce that answer.
+    hints:
+      - Read the owner name in the leftmost column of every line, not just the first line — in one of
+        the two outputs it changes partway down.
+      - A CNAME line is not an answer to 'what is the address'; it's an instruction to ask again about
+        a different name.
+      - 'Count by record: a chain with a CNAME line followed by an A line for a different owner took two
+        questions, even though dig printed both in one run.'
+    solution: |-
+      Output A: cdn.northfield.io has no A record of its own — its only record is a CNAME pointing at d1a2b3.cloudedge.net. The address 192.0.2.201 belongs to d1a2b3.cloudedge.net, not to cdn.northfield.io. Producing this answer took two questions: one for cdn.northfield.io, which returned the CNAME, and one for d1a2b3.cloudedge.net, which returned the A record.
+
+      Output B: api.northfield.io owns 192.0.2.55 directly; there is no CNAME involved. Producing this answer took one question.
+    success_criteria: 'For Output A: states that the queried name has no A record of its own, correctly
+      attributes 192.0.2.201 to d1a2b3.cloudedge.net, and reports two questions. For Output B: states
+      the queried name owns the address directly and reports one question. Attributing 192.0.2.201 to
+      cdn.northfield.io fails the item regardless of the rest of the answer.'
