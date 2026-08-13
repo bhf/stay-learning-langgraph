@@ -40,8 +40,6 @@ corpus-frequency jargon detection. That layer is **designed and not built**: see
 parity with the original validator first, because a measurable baseline is what makes
 the next layer's effect legible.
 
-See [PLAN.md](PLAN.md) for the full design and build order.
-
 ## Setup
 
 Requires [uv](https://docs.astral.sh/uv/). Python 3.13 is pinned in `.python-version`;
@@ -194,15 +192,6 @@ set -a; . ./.env; set +a
 curl -s -u "$LANGFUSE_PUBLIC_KEY:$LANGFUSE_SECRET_KEY" \
      'http://localhost:3000/api/public/v3/scores?limit=60'
 ```
-
-## Status
-
-- [x] Schemas, store, validator (strict parity with v1)
-- [x] Model config, structured output, the graph topology
-- [x] The design spine and both gates
-- [x] The planning loop
-- [x] The wave and the repair loop
-- [x] Langfuse: compose, scripts, tracing, scores
 
 ## Validation
 
