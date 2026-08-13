@@ -68,7 +68,7 @@ from stay.graph.nodes.gates import (  # noqa: E402
 )
 
 # --- step 5: planning ------------------------------------------------------------
-plan_module = _pending("plan_module", "5")
+from stay.graph.nodes.planning import plan_module  # noqa: E402
 
 # --- step 6: the wave -------------------------------------------------------------
 collect_lessons = _pending("collect_lessons", "6")

@@ -306,6 +306,19 @@ def cmd_new(args: argparse.Namespace) -> int:
         return 1
 
 
+def cmd_plan(args: argparse.Namespace) -> int:
+    """Plan every lesson. Refuses if the design gate is not met.
+
+    Enters the graph at `require_design` rather than at the top, because the design
+    stages have already run -- and the guard, not the gate node, is what enforces the
+    approval on that entry.
+    """
+    import asyncio
+
+    payload = {"slug": args.slug, "phase": "plan", "auto_approve": bool(args.yes)}
+    return asyncio.run(_drive(payload, args.slug))
+
+
 def cmd_resume(args: argparse.Namespace) -> int:
     """Answer whatever a suspended thread is waiting for.
 
@@ -417,6 +430,10 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="carry straight on past the gates instead of stopping (implies you will pass --yes)",
     )
+
+    plan = add("plan", "plan every lesson, then stop at the plan gate", cmd_plan)
+    plan.add_argument("slug")
+    plan.add_argument("--yes", action="store_true", help="answer the gate as approved")
 
     resume = add("resume", "answer whatever a suspended run is waiting for", cmd_resume)
     resume.add_argument("slug")
