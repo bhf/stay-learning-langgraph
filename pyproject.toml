@@ -1,0 +1,85 @@
+[project]
+name = "stay-learning-langgraph"
+version = "0.1.0"
+description = "Agentic course authoring as a LangGraph pipeline, with a deterministic validator and Langfuse tracing"
+readme = "README.md"
+# Upper bound is deliberate. This box's default interpreter is 3.14, and several
+# dependencies in the graph and tracing stacks do not publish wheels for it yet.
+# Raise the ceiling only after `uv run --python 3.14 pytest` is green.
+requires-python = ">=3.12,<3.14"
+
+dependencies = [
+    "pyyaml>=6.0",
+    "pydantic>=2.13",
+    "langgraph>=1.2,<2",
+    "langgraph-checkpoint-sqlite>=3.0",
+    "langchain-core>=1.5,<2",
+    "langchain-anthropic>=1.5,<2",
+    # langfuse.langchain.CallbackHandler imports `langchain` at module scope and
+    # raises if it is absent, so it is a direct dependency even though nothing
+    # here uses langchain's agent factory. Verified against langfuse 4.14.4.
+    "langchain>=1.3,<2",
+    "langfuse>=4.14,<5",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+# The statistical layer of statistical-layer-design.md. Declared so the pins are
+# recorded, uninstalled by default so the parity validator stays hermetic.
+statistical = [
+    "nltk==3.9.*",
+    "textstat>=0.7",
+    "wordfreq>=3.1",
+    "scikit-learn>=1.5",
+]
+
+[project.scripts]
+course = "stay.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["stay"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+# The parity harness chdirs into a fixture workspace, so a relative rootdir would
+# make collection depend on where pytest was invoked from.
+addopts = "--import-mode=importlib"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = [
+    # The validator port keeps v1's message strings and control flow verbatim, so
+    # some of its branches read as redundant to a linter and are not.
+    "SIM102",
+    "SIM108",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Vendored, frozen, and deliberately unmodified: it is the parity contract.
+"tests/parity/reference/validate_v1.py" = ["ALL"]
+# A near-verbatim port. Every one of these is a style the original chose, and
+# reformatting the file to satisfy a linter would destroy the one property that
+# makes the port auditable: that a reader can diff it against the original and see
+# only the changes the docstring claims. The rules that would catch a *bug* are
+# still on; these four only catch a preference.
+#   E501  the original wraps at 99, and a handful of its lines land past 100
+#   E741  `l` for a lesson, used consistently throughout the original
+#   B904  `raise ... from` inside `load()`, where the chained context is noise
+#   B905  `zip()` without `strict=`, over sequences the checks above prove equal
+"stay/validate/rules.py" = ["E501", "E741", "B904", "B905"]
