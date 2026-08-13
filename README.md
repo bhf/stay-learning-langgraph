@@ -182,6 +182,16 @@ Tracing degrades to no-ops when Langfuse is not running, and the pipeline contai
 `if tracing:` branch anywhere — `callbacks()` returns `[]`, which LangGraph accepts, so
 the degradation path is the same path and cannot rot untested.
 
+Reading scores back is `GET /api/public/v3/scores`. The v1 and v2 paths still exist on a
+v4 deployment and answer with a deprecation notice rather than the data, which is easy
+to mistake for "nothing was ingested":
+
+```bash
+set -a; . ./.env; set +a
+curl -s -u "$LANGFUSE_PUBLIC_KEY:$LANGFUSE_SECRET_KEY" \
+     'http://localhost:3000/api/public/v3/scores?limit=60'
+```
+
 ## Status
 
 - [x] Schemas, store, validator (strict parity with v1)
