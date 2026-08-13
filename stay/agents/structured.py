@@ -46,18 +46,18 @@ class StructuredOutputError(RuntimeError):
         self.raw = raw
 
 
-def _method(role: Role) -> str:
-    """Claude's native structured output where we can get it.
-
-    `json_schema` is the provider-side feature and the more reliable of the two on
-    current Claude models. The OpenAI-compatible path goes through the proxy, which
-    maps `json_schema` onto Claude Code's own `--json-schema` flag, so the guarantee
-    survives either way -- but `function_calling` is the safer default against an
-    arbitrary endpoint that may not implement the newer surface.
-    """
-    from stay.config.models import base_url
-
-    return "function_calling" if base_url() else "json_schema"
+#: Native structured output, on both paths, and it has to be both.
+#:
+#: `json_schema` is the provider-side feature and the more reliable of the two on
+#: current Claude models, so it is right for the direct path on its own merits.
+#:
+#: It is not optional on the proxy path. `tools/claude-proxy` runs each child with
+#: Claude Code's scaffolding switched off -- literally `--tools ''` -- so there is no
+#: tool for `function_calling` to call, and a request in that mode comes back as
+#: ordinary prose with `parsed` and `parsing_error` both None. What the proxy does
+#: implement is `response_format: {type: json_schema}`, which it maps onto the CLI's
+#: own `--json-schema` flag; that is the whole reason it can drive this pipeline.
+STRUCTURED_OUTPUT_METHOD = "json_schema"
 
 
 async def generate_structured[T: BaseModel](
@@ -77,7 +77,9 @@ async def generate_structured[T: BaseModel](
     `TypeError` at the call site instead of a puzzle in Langfuse a week later.
     """
     model = model_for(role)
-    structured = model.with_structured_output(schema, method=_method(role), include_raw=True)
+    structured = model.with_structured_output(
+        schema, method=STRUCTURED_OUTPUT_METHOD, include_raw=True
+    )
 
     messages: list[Any] = [SystemMessage(instructions), HumanMessage(prompt)]
 

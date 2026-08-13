@@ -16,3 +16,7 @@ __pycache__/
 # Vendored NLTK/spaCy corpora, if the statistical layer is ever installed.
 # Pinned and vendored rather than downloaded at runtime, but not committed.
 nltk_data/
+
+# Courses generated while developing. The pipeline's output is the point, but a
+# scratch course from a test run is not something anyone needs in the history.
+/courses/

@@ -56,8 +56,6 @@ def main(argv: list[str] | None = None) -> int:
         failures += [d.parity_key for d in report.failures()]
         warnings += [d.parity_key for d in report.warnings()]
         passed += report.passed
-        for text in report.notes:
-            print(f"  NOTE  {text}")
 
     print()
     if failures:

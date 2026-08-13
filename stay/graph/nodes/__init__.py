@@ -41,28 +41,36 @@ def _pending(name: str, plan_step: str):
     return node
 
 
-# --- step 4: the design spine ---------------------------------------------------
-intake = _pending("intake", "4")
-ask_brief = _pending("ask_brief", "4")
-moderate = _pending("moderate", "4")
-scaffold = _pending("scaffold", "4")
-audience = _pending("audience", "4")
-curriculum = _pending("curriculum", "4")
-outcomes = _pending("outcomes", "4")
-assessment = _pending("assessment", "4")
-design_gate_summary = _pending("design_gate_summary", "4")
-design_gate_ask = _pending("design_gate_ask", "4")
-design_gate_record = _pending("design_gate_record", "4")
+# --- step 4: the design spine, and both gates -------------------------------------
+# The gate nodes land with the design spine rather than with the stage they gate,
+# because the three-node split is one idea and splitting it across two commits would
+# leave a half-built interrupt in the tree.
+from stay.graph.nodes.design import (  # noqa: E402
+    ask_brief,
+    assessment,
+    audience,
+    curriculum,
+    intake,
+    moderate,
+    outcomes,
+    scaffold,
+)
+from stay.graph.nodes.gates import (  # noqa: E402
+    declined,
+    design_gate_ask,
+    design_gate_record,
+    design_gate_summary,
+    plan_gate_ask,
+    plan_gate_record,
+    plan_gate_summary,
+    require_design,
+    require_gates,
+)
 
 # --- step 5: planning ------------------------------------------------------------
-require_design = _pending("require_design", "5")
 plan_module = _pending("plan_module", "5")
-plan_gate_summary = _pending("plan_gate_summary", "5")
-plan_gate_ask = _pending("plan_gate_ask", "5")
-plan_gate_record = _pending("plan_gate_record", "5")
 
 # --- step 6: the wave -------------------------------------------------------------
-require_gates = _pending("require_gates", "6")
 collect_lessons = _pending("collect_lessons", "6")
 write_lesson = _pending("write_lesson", "6")
 write_capstone = _pending("write_capstone", "6")
@@ -75,9 +83,6 @@ validate = _pending("validate", "6")
 repair_seed = _pending("repair_seed", "7")
 repair_round = _pending("repair_round", "7")
 repair_report = _pending("repair_report", "7")
-
-# --- terminal ----------------------------------------------------------------------
-declined = _pending("declined", "4")
 
 __all__ = [
     "ask_brief",

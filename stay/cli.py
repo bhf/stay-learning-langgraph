@@ -86,8 +86,6 @@ def cmd_validate(args: argparse.Namespace) -> int:
         failures += len(report.failures())
         warnings += len(report.warnings())
         passed += report.passed
-        for note in report.notes:
-            print(f"  NOTE  {note}")
 
     print()
     if failures:
@@ -226,6 +224,155 @@ def cmd_graph(args: argparse.Namespace) -> int:
     return 0
 
 
+# ------------------------------------------------------------------- the pipeline
+
+
+def _report(state: dict) -> int:
+    """Turn a finished or suspended run into an exit code and a sentence."""
+    if state.get("blocked"):
+        print(f"\nblocked: {state['blocked']}", file=sys.stderr)
+        return 1
+    if state.get("verdict"):
+        print(f"\n{state['verdict']}")
+        return 1
+    for note in state.get("notes") or []:
+        print(f"  note  {note}")
+    defects = state.get("defects", 0)
+    print(f"\n{defects} defect{'' if defects == 1 else 's'}")
+    return 0
+
+
+def _print_interrupt(payload: dict) -> None:
+    print(f"\n── {payload.get('gate', 'input')} gate " + "─" * 40)
+    if payload.get("summary"):
+        print(payload["summary"])
+    if payload.get("question"):
+        print(payload["question"])
+    for defect in payload.get("defects") or []:
+        print(f"  [{defect['code']}] {defect['message']}")
+
+
+async def _drive(payload, slug: str) -> int:
+    """Run until the graph finishes or asks something, then say which happened.
+
+    A suspended run exits 0. A gate waiting is not a failure -- it is the pipeline
+    doing what it was built to do, and the shell should not treat it as an error.
+    """
+    from langgraph.errors import GraphInterrupt  # noqa: F401
+
+    from stay.graph.checkpoint import compiled, invoke
+
+    async with compiled() as graph:
+        state = await invoke(graph, payload, slug)
+        snapshot = await graph.aget_state({"configurable": {"thread_id": slug}})
+        if snapshot.interrupts:
+            _print_interrupt(snapshot.interrupts[0].value)
+            print(f"\nsuspended. answer with:  course resume {slug} --approved true")
+            return 0
+    return _report(state)
+
+
+def cmd_new(args: argparse.Namespace) -> int:
+    """Start a course. Suspends at whatever it cannot infer.
+
+    `--topic` is the one flag that cannot be answered by an interrupt, because it is
+    what names the thread: a course has to be called something before it can ask you
+    anything. Everything else the graph will stop and ask for.
+    """
+    import asyncio
+
+    from stay.guardrails.moderation import BriefRejected
+
+    slug = args.slug or store.slugify(args.topic)
+    brief = {
+        "topic": args.topic,
+        "audience": args.audience,
+        "experience": args.experience,
+        "time_available": args.time,
+        "industry": args.industry,
+        "language": args.language,
+    }
+    payload = {
+        "slug": slug,
+        "phase": "build" if args.build else "new",
+        "brief": {k: v for k, v in brief.items() if v},
+        "auto_approve": bool(args.yes),
+    }
+    print(f"{slug}")
+    try:
+        return asyncio.run(_drive(payload, slug))
+    except BriefRejected as exc:
+        print(f"\nbrief rejected: {exc}", file=sys.stderr)
+        return 1
+
+
+def cmd_resume(args: argparse.Namespace) -> int:
+    """Answer whatever a suspended thread is waiting for.
+
+    v2 needed the workflow looked up from a run id, because a run id does not say which
+    workflow owns it. Here the thread is the slug, so there is nothing to look up -- and
+    if the thread is not waiting, saying so is more useful than silently starting a new
+    run, which is what a wrong id did in v2.
+    """
+    import asyncio
+
+    from langgraph.types import Command
+
+    async def go() -> int:
+        from stay.graph.checkpoint import compiled
+
+        config = {"configurable": {"thread_id": args.slug}}
+        async with compiled() as graph:
+            snapshot = await graph.aget_state(config)
+            if not snapshot.interrupts:
+                nxt = ", ".join(snapshot.next) if snapshot.next else "nothing"
+                print(f"{args.slug} is not waiting for anything (next: {nxt})", file=sys.stderr)
+                return USAGE_ERROR
+
+            payload = snapshot.interrupts[0].value
+            answer = _answer_for(args, payload)
+            if answer is None:
+                return USAGE_ERROR
+
+        return await _drive(Command(resume=answer), args.slug)
+
+    return asyncio.run(go())
+
+
+def _answer_for(args: argparse.Namespace, payload: dict) -> dict | None:
+    """Take the answer from flags, or ask at the terminal.
+
+    v1's gates were a question in a chat and v2's were a flag on a second process. One
+    graph gets both: `--approved` answers it unattended, and a bare `course resume` on
+    a terminal prints the summary and asks -- which is the interaction v1 had and v2
+    gave up.
+    """
+    if payload.get("kind") == "brief":
+        supplied = {
+            field: getattr(args, field, None)
+            for field in payload.get("missing", [])
+            if getattr(args, field, None)
+        }
+        if supplied:
+            return supplied
+        if not sys.stdin.isatty():
+            missing = ", ".join(payload.get("missing", []))
+            print(f"not a terminal; supply {missing} as flags", file=sys.stderr)
+            return None
+        _print_interrupt(payload)
+        return {field: input(f"  {field}: ").strip() for field in payload.get("missing", [])}
+
+    if args.approved is not None:
+        return {"approved": args.approved == "true", "comment": args.comment}
+    if not sys.stdin.isatty():
+        print("not a terminal; pass --approved true|false", file=sys.stderr)
+        return None
+    _print_interrupt(payload)
+    reply = input("\napprove? [y/N] ").strip().lower()
+    comment = input("comment (optional): ").strip()
+    return {"approved": reply in {"y", "yes"}, "comment": comment or None}
+
+
 # ------------------------------------------------------------------------ parser
 
 
@@ -255,6 +402,30 @@ def build_parser() -> argparse.ArgumentParser:
 
     graph = add("graph", "the compiled pipeline topology", cmd_graph)
     graph.add_argument("--format", choices=["text", "mermaid"], default="text")
+
+    new = add("new", "start a course from a topic", cmd_new)
+    new.add_argument("--topic", required=True, help="names the course, and the thread")
+    new.add_argument("--audience", help="who it is for, in your words")
+    new.add_argument("--experience", choices=["beginner", "intermediate", "advanced"])
+    new.add_argument("--time", help='e.g. "2 hours total, 30 minute sessions"')
+    new.add_argument("--industry", default="general")
+    new.add_argument("--language", default="en")
+    new.add_argument("--slug", help="override the derived slug")
+    new.add_argument("--yes", action="store_true", help="answer both gates as approved")
+    new.add_argument(
+        "--build",
+        action="store_true",
+        help="carry straight on past the gates instead of stopping (implies you will pass --yes)",
+    )
+
+    resume = add("resume", "answer whatever a suspended run is waiting for", cmd_resume)
+    resume.add_argument("slug")
+    resume.add_argument("--approved", choices=["true", "false"])
+    resume.add_argument("--comment")
+    resume.add_argument("--audience")
+    resume.add_argument("--experience", choices=["beginner", "intermediate", "advanced"])
+    resume.add_argument("--time_available", "--time", dest="time_available")
+    resume.add_argument("--topic")
 
     return parser
 
