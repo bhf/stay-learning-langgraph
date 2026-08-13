@@ -15,6 +15,10 @@ dependencies = [
     "langgraph-checkpoint-sqlite>=3.0",
     "langchain-core>=1.5,<2",
     "langchain-anthropic>=1.5,<2",
+    # Only for the STAY_MODEL_URL path: an OpenAI-compatible client is how the
+    # pipeline reaches a local proxy without a provider key. No OpenAI model is
+    # named anywhere -- see stay/config/models.py.
+    "langchain-openai>=1.0,<2",
     # langfuse.langchain.CallbackHandler imports `langchain` at module scope and
     # raises if it is absent, so it is a direct dependency even though nothing
     # here uses langchain's agent factory. Verified against langfuse 4.14.4.
@@ -41,6 +45,9 @@ dev = [
     "pytest>=8.3",
     "pytest-asyncio>=0.24",
     "ruff>=0.8",
+    # `course graph --format=ascii`. Only the mermaid renderer is built in, and a
+    # topology you have to paste into a web page to read is a topology nobody checks.
+    "grandalf>=0.8",
 ]
 
 [build-system]
