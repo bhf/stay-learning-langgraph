@@ -70,19 +70,23 @@ from stay.graph.nodes.gates import (  # noqa: E402
 # --- step 5: planning ------------------------------------------------------------
 from stay.graph.nodes.planning import plan_module  # noqa: E402
 
-# --- step 6: the wave -------------------------------------------------------------
-collect_lessons = _pending("collect_lessons", "6")
-write_lesson = _pending("write_lesson", "6")
-write_capstone = _pending("write_capstone", "6")
-gather = _pending("gather", "6")
-merge_glossary = _pending("merge_glossary", "6")
-land_manifest = _pending("land_manifest", "6")
-validate = _pending("validate", "6")
-
 # --- step 7: repair ----------------------------------------------------------------
-repair_seed = _pending("repair_seed", "7")
-repair_round = _pending("repair_round", "7")
-repair_report = _pending("repair_report", "7")
+from stay.graph.nodes.repair import (  # noqa: E402
+    repair_report,
+    repair_round,
+    repair_seed,
+)
+
+# --- step 6: the wave -------------------------------------------------------------
+from stay.graph.nodes.wave import (  # noqa: E402
+    collect_lessons,
+    gather,
+    land_manifest,
+    merge_glossary,
+    validate,
+    write_capstone,
+    write_lesson,
+)
 
 __all__ = [
     "ask_brief",

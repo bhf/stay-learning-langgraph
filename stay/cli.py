@@ -252,23 +252,42 @@ def _print_interrupt(payload: dict) -> None:
         print(f"  [{defect['code']}] {defect['message']}")
 
 
-async def _drive(payload, slug: str) -> int:
+async def _drive(payload, slug: str, phase: str = "run") -> int:
     """Run until the graph finishes or asks something, then say which happened.
 
     A suspended run exits 0. A gate waiting is not a failure -- it is the pipeline
     doing what it was built to do, and the shell should not treat it as an error.
+
+    The trace id is minted *before* the run so the validator scores, which are computed
+    after it, can still be attached to it. Note there is no `if tracing:` here: with
+    tracing off, `new_trace_id` returns None and `callbacks` returns an empty list,
+    which LangGraph accepts. The degradation path is the same path.
     """
-    from langgraph.errors import GraphInterrupt  # noqa: F401
-
     from stay.graph.checkpoint import compiled, invoke
+    from stay.observability import scores, tracing
 
-    async with compiled() as graph:
-        state = await invoke(graph, payload, slug)
-        snapshot = await graph.aget_state({"configurable": {"thread_id": slug}})
-        if snapshot.interrupts:
-            _print_interrupt(snapshot.interrupts[0].value)
-            print(f"\nsuspended. answer with:  course resume {slug} --approved true")
-            return 0
+    trace_id = tracing.new_trace_id(slug)
+
+    with tracing.run_context(slug, phase):
+        async with compiled() as graph:
+            state = await invoke(graph, payload, slug, callbacks=tracing.callbacks(trace_id))
+            snapshot = await graph.aget_state({"configurable": {"thread_id": slug}})
+            suspended = bool(snapshot.interrupts)
+            if suspended:
+                interrupt_value = snapshot.interrupts[0].value
+
+    # Outside the trace context: the scores are about the run that just finished, and
+    # Langfuse joins them by id rather than by being inside the span.
+    if store.course_dir(slug).is_dir():
+        report = validate_course(store.course_dir(slug))
+        scores.push_validation_scores(report, trace_id=trace_id, slug=slug)
+    scores.push_run_scores(state, trace_id=trace_id)
+    tracing.flush()
+
+    if suspended:
+        _print_interrupt(interrupt_value)
+        print(f"\nsuspended. answer with:  course resume {slug} --approved true")
+        return 0
     return _report(state)
 
 
@@ -300,7 +319,7 @@ def cmd_new(args: argparse.Namespace) -> int:
     }
     print(f"{slug}")
     try:
-        return asyncio.run(_drive(payload, slug))
+        return asyncio.run(_drive(payload, slug, payload["phase"]))
     except BriefRejected as exc:
         print(f"\nbrief rejected: {exc}", file=sys.stderr)
         return 1
@@ -317,6 +336,25 @@ def cmd_plan(args: argparse.Namespace) -> int:
 
     payload = {"slug": args.slug, "phase": "plan", "auto_approve": bool(args.yes)}
     return asyncio.run(_drive(payload, args.slug))
+
+
+def cmd_write(args: argparse.Namespace) -> int:
+    """Run the wave. Refuses if either gate is unmet.
+
+    Enters at `require_gates`, which reads the ledger rather than the run -- so a course
+    approved on a previous invocation writes, and one whose curriculum was edited since
+    does not.
+    """
+    import asyncio
+
+    return asyncio.run(_drive({"slug": args.slug, "phase": "write"}, args.slug, "write"))
+
+
+def cmd_repair(args: argparse.Namespace) -> int:
+    """Run the bounded repair loop on its own, against a course already written."""
+    import asyncio
+
+    return asyncio.run(_drive({"slug": args.slug, "phase": "repair"}, args.slug, "repair"))
 
 
 def cmd_resume(args: argparse.Namespace) -> int:
@@ -347,7 +385,7 @@ def cmd_resume(args: argparse.Namespace) -> int:
             if answer is None:
                 return USAGE_ERROR
 
-        return await _drive(Command(resume=answer), args.slug)
+        return await _drive(Command(resume=answer), args.slug, "resume")
 
     return asyncio.run(go())
 
@@ -434,6 +472,23 @@ def build_parser() -> argparse.ArgumentParser:
     plan = add("plan", "plan every lesson, then stop at the plan gate", cmd_plan)
     plan.add_argument("slug")
     plan.add_argument("--yes", action="store_true", help="answer the gate as approved")
+
+    write = add("write", "write every lesson and the capstone", cmd_write)
+    write.add_argument("slug")
+
+    repair = add("repair", "hand every fixable defect back to the stage that wrote it", cmd_repair)
+    repair.add_argument("slug")
+
+    build = add("build", "the whole pipeline, end to end, unattended", cmd_new)
+    build.add_argument("--topic", required=True)
+    build.add_argument("--audience", required=True)
+    build.add_argument("--experience", required=True,
+                       choices=["beginner", "intermediate", "advanced"])
+    build.add_argument("--time", required=True)
+    build.add_argument("--industry", default="general")
+    build.add_argument("--language", default="en")
+    build.add_argument("--slug")
+    build.set_defaults(yes=True, build=True)
 
     resume = add("resume", "answer whatever a suspended run is waiting for", cmd_resume)
     resume.add_argument("slug")
