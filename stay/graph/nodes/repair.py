@@ -21,6 +21,7 @@ What survives is reported, which is the outcome a person can act on.
 """
 
 import asyncio
+import re
 
 from langchain_core.runnables import RunnableConfig
 
@@ -37,6 +38,11 @@ def _actionable(defects: list[Defect]) -> list[Defect]:
     return [d for d in defects if d.owner in REPAIRABLE]
 
 
+#: The term a retrieval defect is about: "'cache expiry' is asked for in an exercise
+#: or a quiz". Quoted because a term can be two words.
+_QUOTED_TERM = re.compile(r"'([^']+)'")
+
+
 def _route(course, defects: list[Defect]) -> dict[tuple[str, Owner], list[Defect]]:
     """Group defects by the artefact that has to change.
 
@@ -45,26 +51,60 @@ def _route(course, defects: list[Defect]) -> dict[tuple[str, Owner], list[Defect
     string matching, which meant the field was decorative and a defect whose message
     happened not to contain a path went nowhere.
 
-    A glossary-fragment defect is routed to the prose owner, because the lesson writer
-    emits both in one response and there is no separate stage to hand it to.
+    Most defects name their lesson in the message. Retrieval defects do not -- they
+    name a *term* -- so the glossary's `first_used` is used to find the lesson that
+    introduced it. That makes them repairable, which neither predecessor managed: v1
+    reported them and stopped, and v2's routing had no way to turn a term into a file.
     """
     by_lesson = {le.id: le for le in course.lessons}
+    introduced_in = {
+        term.term: term.first_used for term in (course.glossary.terms if course.glossary else [])
+    }
     grouped: dict[tuple[str, Owner], list[Defect]] = {}
 
     for defect in defects:
         owner = defect.owner
         if owner not in REPAIRABLE:
             continue
+
         lesson_id = ""
         for candidate in by_lesson:
             if candidate in defect.message:
                 lesson_id = candidate
                 break
+
+        if not lesson_id and defect.code == "ret":
+            # A term nothing asks for. Hand it to the quiz of the lesson that
+            # introduced it -- that quiz's own instructions already say every term the
+            # lesson introduces has to become one the learner produces, so this is
+            # asking the stage to finish a job it was already given.
+            match = _QUOTED_TERM.search(defect.message)
+            if match:
+                lesson_id = introduced_in.get(match.group(1), "")
+
         if owner is not Owner.PROJECT and not lesson_id:
             # A repairable defect naming no lesson cannot be handed to a lesson stage.
             continue
         grouped.setdefault((lesson_id, owner), []).append(defect)
     return grouped
+
+
+def _as_instruction(defect: Defect) -> str:
+    """The defect, phrased as the thing to do about it.
+
+    Most messages already read that way. Retrieval messages do not: `'cache expiry' is
+    asked for in an exercise or a quiz` states the condition that should hold, which as
+    an instruction reads backwards -- a model handed it will reasonably conclude the
+    term is already covered. Said forwards, it is a one-line brief.
+    """
+    if defect.code == "ret":
+        match = _QUOTED_TERM.search(defect.message)
+        if match:
+            return (
+                f"the term '{match.group(1)}' is defined in this lesson but no quiz item "
+                "asks the learner to produce it; add or rework an item so it does"
+            )
+    return defect.message
 
 
 async def repair_seed(state: CourseState, config: RunnableConfig | None = None) -> CourseState:
@@ -105,7 +145,7 @@ async def repair_round(state: CourseState, config: RunnableConfig | None = None)
     async def repair_one(key: tuple[str, Owner], defects: list[Defect]) -> list[str]:
         lesson_id, owner = key
         instruction = repair_instruction(
-            [(d.code, lesson_id or "", d.message) for d in defects]
+            [(d.code, lesson_id or "", _as_instruction(d)) for d in defects]
         )
 
         if owner is Owner.PROJECT:

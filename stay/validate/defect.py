@@ -98,10 +98,19 @@ OWNER_BY_CODE: dict[str, Owner] = {
     "dgm": Owner.PLAN,
     "glo": Owner.GLOSSARY,
     # `ret` and `spc` are retrieval and spacing: a term is defined and never asked
-    # for, or never met again. The glossary owns them because the defect is about a
-    # term rather than about any one lesson -- and because the fix is usually to a
-    # quiz or an exercise in a *different* lesson from the one that raised it.
-    "ret": Owner.GLOSSARY,
+    # `ret` and `spc` both name a term rather than a lesson, and they split on whether
+    # the lesson that has to change can be worked out.
+    #
+    # `ret` is "this term is defined and no exercise or quiz ever asks for it". The
+    # glossary's `first_used` names exactly which lesson owns the term, so the lesson
+    # is a lookup rather than a judgement -- and the fix is a quiz item, which is a
+    # repairable leaf. `_route` resolves it through the glossary; see the note there.
+    #
+    # `spc` is "this term is never met again after the lesson that introduced it", and
+    # the fix lands in some *later* lesson. Which one is a judgement about pacing, not
+    # a lookup, and guessing would have the loop rewriting a lesson nobody complained
+    # about. Reported and left, which is what both predecessors did with all of these.
+    "ret": Owner.QUIZ,
     "spc": Owner.GLOSSARY,
     # --- the orchestration's own -----------------------------------------------
     "sts": Owner.PIPELINE,

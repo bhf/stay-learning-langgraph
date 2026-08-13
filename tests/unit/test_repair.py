@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from stay.graph.nodes.repair import _actionable, _route
+from stay.graph.nodes.repair import _actionable, _as_instruction, _route
 from stay.graph.routing import repair_again
 from stay.store import load_course
 from stay.validate import REPAIRABLE, Defect, Owner
@@ -113,6 +113,63 @@ def test_gated_defects_are_never_routed(course):
     assert _route(course, [
         Defect(code="cur", message=f"x [{course.lessons[0].id}]", owner=Owner.CURRICULUM),
     ]) == {}
+
+
+# --- retrieval defects, which name a term rather than a lesson ----------------
+
+
+def test_a_retrieval_defect_is_routed_via_the_glossary(course):
+    """Neither predecessor could fix these.
+
+    The message names a term and no lesson, so path matching has nothing to match on.
+    But `first_used` says exactly which lesson introduced it, and the fix -- a quiz
+    item -- is a repairable leaf. That makes the lookup safe rather than a guess.
+    """
+    term = course.glossary.terms[0]
+    defect = Defect(
+        code="ret",
+        message=f"'{term.term}' is asked for in an exercise or a quiz",
+        owner=Owner.QUIZ,
+    )
+    assert _route(course, [defect]) == {(term.first_used, Owner.QUIZ): [defect]}
+
+
+def test_a_retrieval_defect_for_an_unknown_term_is_dropped(course):
+    """A term the glossary has never heard of cannot be handed anywhere."""
+    defect = Defect(code="ret", message="'not-a-real-term' is asked for", owner=Owner.QUIZ)
+    assert _route(course, [defect]) == {}
+
+
+def test_spacing_defects_stay_unrepairable(course):
+    """The asymmetry is deliberate.
+
+    `spc` says a term is never met *again*, so the fix lands in some later lesson --
+    which one is a judgement about pacing, not a lookup, and guessing would have the
+    loop rewriting a lesson nobody complained about.
+    """
+    term = course.glossary.terms[0]
+    defect = Defect(
+        code="spc", message=f"'{term.term}' is met again after m01-l01", owner=Owner.GLOSSARY
+    )
+    assert _route(course, [defect]) == {}
+
+
+def test_a_retrieval_defect_is_rephrased_as_an_instruction():
+    """The validator states the condition that should hold; a repair prompt needs the
+    opposite. Handed the raw message, a model reasonably concludes it is already done."""
+    defect = Defect(
+        code="ret", message="'cache expiry' is asked for in an exercise or a quiz",
+        owner=Owner.QUIZ,
+    )
+    instruction = _as_instruction(defect)
+    assert "cache expiry" in instruction
+    assert "no quiz item" in instruction
+
+
+def test_other_defects_are_passed_through_verbatim():
+    """Only `ret` reads backwards. Rewriting the rest would drift from the validator."""
+    defect = Defect(code="md", message="longest sentence 42 words <= 30 [m01-l01]")
+    assert _as_instruction(defect) == defect.message
 
 
 # --- when the loop stops ------------------------------------------------------
