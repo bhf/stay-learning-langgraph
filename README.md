@@ -1,4 +1,7 @@
-# Stay Learning — LangGraph edition
+[![StayTuned](https://img.shields.io/badge/~%24-StayTuned_-000000?style=flat&labelColor=000000&color=000000)](https://sanjeev.pages.dev)
+
+
+# Stay Learning — LangGraph Edition
 
 An agentic pipeline that authors a course from a topic and an audience, as a
 [LangGraph](https://docs.langchain.com/oss/python/langgraph/) state machine with a
