@@ -20,6 +20,20 @@ is a tree of YAML and Markdown that git can diff, a person can edit, and the vie
 `web/` can render without this pipeline present. Nothing about a finished course depends
 on LangGraph.
 
+## Contents
+
+- [Statistical Validation](#statistical-validation)
+- [Setup](#setup)
+- [Reaching a model](#reaching-a-model)
+- [Running the pipeline](#running-the-pipeline)
+  - [The gates](#the-gates)
+  - [The wave](#the-wave)
+  - [The repair loop](#the-repair-loop)
+- [State and staleness](#state-and-staleness)
+- [Observability](#observability)
+- [Validation](#validation)
+- [Licence](#licence)
+
 ## Statistical Validation
 
 **Python is the native language of the deterministic layer.** The original validator was
@@ -30,6 +44,8 @@ corpus-frequency jargon detection. That layer is **designed and not built**: see
 [statistical-layer-design.md](statistical-layer-design.md). This release ships strict
 parity with the original validator first, because a measurable baseline is what makes
 the next layer's effect legible.
+
+[⬆ back to top](#stay-learning--langgraph-edition)
 
 ## Setup
 
@@ -52,6 +68,8 @@ uv run course settings             # every knob and its current value
 uv run course graph                # the compiled topology
 ```
 
+[⬆ back to top](#stay-learning--langgraph-edition)
+
 ## Reaching a model
 
 Two paths, and the difference is one variable. By default every role resolves to
@@ -68,6 +86,8 @@ Claude Code session. It runs each child with the agent scaffolding switched off,
 **`function_calling` cannot work through it** — there are no tools to call. It does
 implement `response_format: json_schema`, mapped onto the CLI's own `--json-schema`,
 which is why this pipeline asks for `json_schema` on both paths.
+
+[⬆ back to top](#stay-learning--langgraph-edition)
 
 ## Running the pipeline
 
@@ -110,6 +130,8 @@ Approvals are written to `.state/gates.json` **signed against the hash of every 
 they covered**, so an approval stops counting in three cases: never answered, answered
 no, or answered about files that have since changed. The third is the one worth having.
 
+[⬆ back to top](#stay-learning--langgraph-edition)
+
 ### The wave
 
 Once every plan exists, no lesson needs anything from another, so the whole course is
@@ -122,6 +144,8 @@ Planning stays out of the wave because the terminology budget is being *allocate
 rather than checked. A module is planned in one call, so a term cannot be introduced
 twice by construction.
 
+[⬆ back to top](#stay-learning--langgraph-edition)
+
 ### The repair loop
 
 Only leaf artefacts are repaired — prose, exercises, quizzes, the capstone. A defect in
@@ -132,6 +156,8 @@ It stops on any of: nothing left, nothing an agent can fix, **a round that faile
 reduce the count**, or the two-round cap. The third matters most — a model asked twice
 for the same correction usually returns the same text, and without that check the loop
 spends its whole budget confirming a stalemate.
+
+[⬆ back to top](#stay-learning--langgraph-edition)
 
 ## State and staleness
 
@@ -151,6 +177,8 @@ how-dns-resolution-works  [draft]
 Only *direct* inputs are recorded, so a regeneration that reproduces its input stops the
 cascade there — correcting a typo in `curriculum.yaml` no longer invalidates every
 lesson when the outcomes come back byte-identical.
+
+[⬆ back to top](#stay-learning--langgraph-edition)
 
 ## Observability
 
@@ -184,6 +212,8 @@ curl -s -u "$LANGFUSE_PUBLIC_KEY:$LANGFUSE_SECRET_KEY" \
      'http://localhost:3000/api/public/v3/scores?limit=60'
 ```
 
+[⬆ back to top](#stay-learning--langgraph-edition)
+
 ## Validation
 
 `uv run course validate` runs every mechanical rule over a course and exits non-zero if
@@ -197,6 +227,10 @@ counts run for run. One divergence is sanctioned and named in `stay/constants.py
 capitalised term sorted ahead of every lowercase one and correctly ordered files failed.
 The Mastra port fixed that; so does this one.
 
+[⬆ back to top](#stay-learning--langgraph-edition)
+
 ## Licence
 
 See the upstream repositories.
+
+[⬆ back to top](#stay-learning--langgraph-edition)
